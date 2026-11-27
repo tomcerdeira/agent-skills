@@ -1,11 +1,11 @@
 ---
 name: explore-report
-description: Read-only investigation that ends in a ranked findings report, always persisted as a folder of .md docs written for a future implementation agent. On request it also writes and reviews a plan that a fresh agent can run with no chat context. Use when the user says "do not implement, just explore", "is it viable", "spec it out", "plan this" or "check the plan again", asks for findings or your take or an audit, or wants an investigation or plan another agent will act on later. Never edits code.
+description: Read-only investigation that ends in a ranked findings report, always persisted as a folder of .md docs written for a future implementation agent, plus one clean HTML page of the findings for the owner, with a plain-words TL;DR at the top and diagrams where they help. On request it also writes and reviews a plan that a fresh agent can run with no chat context. Use when the user says "do not implement, just explore", "is it viable", "spec it out", "plan this" or "check the plan again", asks for findings or your take or an audit, or wants an investigation or plan another agent will act on later. Never edits code.
 ---
 
 # Explore report
 
-Investigation only. The deliverable is a report plus a persisted doc folder. Never code changes.
+Investigation only. The deliverable is a report, a persisted doc folder and one HTML page. Never code changes.
 
 ## Hard read-only contract
 
@@ -61,6 +61,19 @@ Always create a topic folder: `/tmp/<topic-slug>/` with numbered .md docs.
 - `NN-<slice>.md` docs in reading order. Use decade numbering, 00, 10, 20, and so on, as namespacing for large audits. Incidents may instead be an evidence doc plus a decisions doc that cross-reference each other.
 - **Every doc header pins:** date, status such as "diagnosis complete, nothing implemented", verified-against branch@SHA / PR#, the read-only declaration, companion-doc links.
 - Style: written for AI agents, not humans. Dense, factual, path-anchored, no narrative padding. A doc is a map, not a copy. Link file paths instead of restating what's derivable from code. Diagrams are ASCII box-and-arrow. Mermaid only if the user asks.
+
+## HTML report. Always
+
+The .md docs are for agents. The HTML page is for the owner. Write it last, from the verified findings, to `/tmp/<topic-slug>/report.html`. Start from [assets/report-template.html](assets/report-template.html) and keep its styles.
+
+- **TL;DR first.** Right under the title: 3 to 5 bullets a 15-year-old can follow. Short sentences and plain words. No file paths, ids, acronyms or severity words. Say what is wrong, why, and what to do first.
+- **Same findings, same order** as the chat report. Each finding opens with one or two plain sentences, then evidence, cause and fix. Do not add a claim that is not in the .md docs.
+- **Diagrams only where they help.** Draw one when a flow, a cause chain, a before and after, or how the parts connect is faster to see than to read. Use inline SVG with the template's classes, at most about 7 boxes, with a one-sentence caption. Mark the failing step with `hot`. No diagram for a single-file finding.
+- **Look.** Light mode only. White page, grey text and lines, one column. Color only on severity words and the failing step. No icons, no shadows, no gradients, no boxes inside boxes.
+- **One file.** All CSS inline. No scripts, no CDN, no web fonts, no external images. It must open from disk.
+- Delete template sections that have no content. Link the .md docs at the bottom with relative paths.
+- Give the absolute path of `report.html` in the chat report. If a tool to show HTML in the conversation exists, show it there too.
+- When findings change later, update `report.html` in the same edit as the .md docs.
 
 ## Lifecycle after the report
 

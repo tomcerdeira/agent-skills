@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>TOPIC: findings</title>
+<style>
+  :root {
+    --bg: #fff; --text: #1a1a1a; --muted: #6b6b6b; --line: #e6e6e6; --soft: #f7f7f7;
+    --blocker: #b42318; --should: #b54708; --nit: #6b6b6b; --ok: #067647;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 96px; }
+  h1 { font-size: 28px; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--muted); margin: 56px 0 14px; }
+  h3 { font-size: 17px; margin: 0 0 8px; }
+  p { margin: 0 0 12px; }
+  a { color: inherit; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .tldr { background: var(--soft); border-radius: 10px; padding: 20px 22px; margin-top: 28px; font-size: 18px; }
+  .tldr ul { margin: 0; padding-left: 20px; }
+  .tldr li + li { margin-top: 6px; }
+  .finding { border-top: 1px solid var(--line); padding: 22px 0; }
+  .pill { font-size: 12px; font-weight: 600; margin-right: 8px; }
+  .blocker { color: var(--blocker); } .should-fix { color: var(--should); }
+  .nit { color: var(--nit); } .clean { color: var(--ok); }
+  .label { font-size: 13px; color: var(--muted); margin: 14px 0 4px; }
+  code { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--soft);
+    padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  ol, ul { margin: 0 0 12px; padding-left: 22px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  figure { margin: 18px 0; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  svg .box { fill: #fff; stroke: #c9c9c9; }
+  svg .hot { stroke: var(--blocker); }
+  svg text { font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: var(--text); text-anchor: middle; }
+  svg .arrow { stroke: #9a9a9a; fill: none; marker-end: url(#tip); }
+  svg .note { fill: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>TOPIC</h1>
+  <div class="meta">DATE · STATUS (for example: diagnosis complete, nothing implemented) · BRANCH@SHA · read-only</div>
+
+  <!-- Top of page. 3 to 5 bullets a 15-year-old can follow. No file paths, no jargon, no ids. -->
+  <div class="tldr">
+    <ul>
+      <li>What is wrong, in plain words.</li>
+      <li>Why it happens, in plain words.</li>
+      <li>What to do first.</li>
+    </ul>
+  </div>
+
+  <!-- Include a diagram only when it explains a flow, a chain or a before and after faster than text. -->
+  <h2>How it works</h2>
+  <figure>
+    <svg viewBox="0 0 720 110" role="img" aria-label="Request flow with the failing step marked">
+      <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0 10 5 0 10z" fill="#9a9a9a"/></marker></defs>
+      <rect class="box" x="10" y="30" width="180" height="50" rx="8"/><text x="100" y="60">Step one</text>
+      <path class="arrow" d="M190 55H265"/>
+      <rect class="box hot" x="270" y="30" width="180" height="50" rx="8"/><text x="360" y="60">Step two</text>
+      <path class="arrow" d="M450 55H525"/>
+      <rect class="box" x="530" y="30" width="180" height="50" rx="8"/><text x="620" y="60">Step three</text>
+      <text class="note" x="360" y="100">breaks here</text>
+    </svg>
+    <figcaption>One sentence that says what the picture shows.</figcaption>
+  </figure>
+
+  <!-- Only with more than one subject. -->
+  <h2>Verdict</h2>
+  <div class="scroll"><table>
+    <tr><th>Subject</th><th>Verdict</th><th>Why</th></tr>
+    <tr><td>NAME</td><td>VERDICT</td><td>ONE LINE</td></tr>
+  </table></div>
+
+  <h2>Findings</h2>
+  <!-- One block per finding, most severe first. pill class: blocker, should-fix or nit. -->
+  <section class="finding">
+    <h3><span class="pill blocker">BLOCKER</span>One-line title</h3>
+    <p>What this means, in one or two plain sentences.</p>
+    <div class="label">Evidence</div>
+    <ul><li><code>path/file.ts:123</code> exact count, id or quote</li></ul>
+    <div class="label">Why it happens</div>
+    <ol><li>Step, anchored to code or data.</li></ol>
+    <div class="label">Fix</div>
+    <p><code>[code, ship-gate]</code> The recommended fix.</p>
+  </section>
+
+  <h2>Confirmed clean</h2>
+  <ul><li><span class="pill clean">OK</span>The thing that was checked and is fine.</li></ul>
+
+  <h2>What to do, in order</h2>
+  <ol><li>First step.</li></ol>
+
+  <h2>Caveats</h2>
+  <ul><li>What was not checked, and what to verify again before acting.</li></ul>
+
+  <h2>Docs</h2>
+  <ul><li><a href="00-OVERVIEW.md">00-OVERVIEW.md</a> for the agent that will do the work</li></ul>
+</main>
+</body>
+</html>
