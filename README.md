@@ -9,7 +9,7 @@ It works with Claude Code and Codex. The skills follow the open Agent Skills for
 | Folder | What | Loaded |
 |---|---|---|
 | `principles/core.md` | The short always-on layer: hard limits, working modes, strong preferences, open questions | Every session, if you opt in |
-| `skills/` | Twelve task skills, each a `SKILL.md` with optional `references/` and `scripts/` | Only when a task matches the description |
+| `skills/` | Twelve task skills plus fifteen workflow skills, each a `SKILL.md` with optional `references/` and `scripts/` | Only when a task matches the description |
 | `hooks/` | One standard-library Python guard with pre-action and post-action checks, and its tests | Only if you add it to your harness config |
 | `workflows/` | Three short chains that say which skills to use in which order | When you ask for one |
 | `evals/` | Test cases, a runner and the last measured results | Never; for maintainers |
@@ -32,6 +32,28 @@ It works with Claude Code and Codex. The skills follow the open Agent Skills for
 | `ui-build-rules` | UI state, loading, lists, design options |
 | `llm-change-eval` | Prompt, tool and agent changes measured on real runs |
 | `skill-maintenance` | Updating this repo from new evidence |
+
+### Workflow skills from the team catalog
+
+The owner wrote these for a team skills repo and uses them daily. They were copied here on 2026-11-27 with company names, addresses and setup details removed. The evals do not cover them.
+
+| Skill | Use it for |
+|---|---|
+| `start-work` | New branch, worktree and draft PR, then the work |
+| `babysit-and-ship-pr` | One PR from sync to merge and deploy check |
+| `ship-pr` | Gates, squash-merge, close-out, production check |
+| `cleanup-pass` | Comments, dead code, duplication, with no behavior change |
+| `browser-verify` | Drive the real flow in a logged-in browser |
+| `soak-check` | Production health some hours after a deploy |
+| `orchestrate` | Parallel implementation lanes with one owner of git |
+| `pr-sync` | Bring a PR branch up to date with its parent |
+| `unslop` | Cut AI tells from writing |
+| `babysit-pr` | Draft to merge-ready: CI green, review approved |
+| `read-ticket` | Read and clarify a ticket before work |
+| `explore-report` | Read-only investigation with a ranked report |
+| `handoff` | Write or continue from a handoff document |
+| `local-repo-parity` | Make a local clone match its remote |
+| `preview` | A working preview link, wired and proven |
 
 ## Install
 
@@ -83,4 +105,4 @@ Ask an agent to "update my skills from the last weeks". The `skill-maintenance` 
 
 ## License and attribution
 
-Private repository, all rights reserved by the owner. No third-party skill text is included. Formats follow the public Agent Skills specification and the public hook documentation of each harness.
+Private repository, all rights reserved by the owner. The fifteen workflow skills come from a team skills repo that the owner wrote for an employer; the owner chose to copy them and is responsible for that choice. No other third-party skill text is included. Formats follow the public Agent Skills specification and the public hook documentation of each harness.
