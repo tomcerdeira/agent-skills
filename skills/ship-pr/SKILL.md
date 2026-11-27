@@ -1,6 +1,6 @@
 ---
 name: ship-pr
-description: Ship a pull request end to end. Gate on CI, review, cleanliness, and the design system for UI changes, squash-merge, close out branch and worktree, verify the production deploy actually shipped, and hand back what to test. Use when the user says to squash and merge, ship a PR, or "merge it, close it, delete the branch".
+description: Ship a pull request end to end. Gate on CI, review, cleanliness, and the design system for UI changes, squash-merge, close out branch and worktree, verify the production deploy actually shipped, and hand back what to test. Use when the user says to squash and merge, ship a PR, or "merge it, close it, delete the branch". Also use when the user asks "is it ready to merge?" or "can I merge?": run the gates, give the merge risk report, and stop before the merge.
 ---
 
 # Ship PR
@@ -42,7 +42,7 @@ Repos may have no branch protection. `gh pr merge` can succeed with red checks, 
    ```
    `gh pr view --json` has no `reviewThreads` field.
    Reply and resolve via the GraphQL mutations `addPullRequestReviewThreadReply` and `resolveReviewThread` after addressing each.
-7. **Confidence statement.** One short paragraph: what the PR does, how it was verified, residual risk. For a UI change, add one line for the design gate: files checked, fixes made, and deliberate exceptions. If the user has not yet said "merge", stop here and wait.
+7. **Merge risk report.** Fill in [assets/merge-risk-report.md](assets/merge-risk-report.md), one block per PR: confidence in percent, what could regress, what was and was not tested, the rollback, and a plain verdict. Fix every caveat you can before you show it. Green CI alone is not a yes: say what CI covers and what it does not. The "confidence statement" named in the gates above is this report. For a UI change, add one line for the design gate: files checked, fixes made, and deliberate exceptions. If the user has not yet said "merge", stop here and wait.
 
 ## Phase 2. Merge
 

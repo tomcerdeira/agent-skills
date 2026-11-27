@@ -1,11 +1,11 @@
 ---
 name: handoff
-description: Write a handoff document so a fresh agent can continue this work, or continue from a handoff document someone gives you. Use when the user says "write a handoff", "create a handoff for <person>", "one handoff per item", or opens a session with "read <path> and continue from it".
+description: Write a handoff document so a fresh agent can continue this work, or continue from a handoff document someone gives you. Use when the user says "write a handoff", "create a handoff for <person>", "one handoff per item", or opens a session with "read <path> and continue from it". Also use to close a session: "wrap up", "close things up", "anything left?".
 ---
 
 # Handoff
 
-Two modes. Pick by the request. A path to an existing handoff means continue. Anything else means write.
+Three modes. Pick by the request. A path to an existing handoff means continue. "Wrap up" or "anything left?" means close out. Anything else means write.
 
 ## Write
 
@@ -34,3 +34,12 @@ Reply with the absolute path and a one-line summary. If the user named a person,
 4. Do the next steps. Run the suggested skills when they fit.
 
 If the handoff conflicts with what the user now asks, the user wins. Say what you set aside.
+
+## Close out
+
+Run this at the end of a round, before a usage limit, or when the user asks what is left. Fill in [assets/close-out-checklist.md](assets/close-out-checklist.md) and reply with it.
+
+- List pending items in order, and mark each one that needs the user.
+- List every PR you touched with its state.
+- Stop or delete everything you started (servers, background tasks, schedules, previews, worktrees, temporary data), and show the command that proves each is gone.
+- Do not answer "nothing else" until every line of the checklist is checked.

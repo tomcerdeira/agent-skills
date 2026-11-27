@@ -25,7 +25,7 @@ Last run: 2026-11-27. Raw answers stay outside the repo.
 
 The first three rows and the effect test below were measured before four skills were removed (`prove-it-works`, `ship-readiness`, `spec-before-build`, `delegation-briefs`). Their cases now point at the skills that replaced them. The effect test was not rerun.
 
-In the last row, "CI is green, can I merge?" and "address the nine review comments" loaded no skill. `ship-pr` and `babysit-pr` trigger on an order to ship or babysit, not on a question about readiness. A request to draft a message loaded `unslop`, which is intended.
+After that run, `ship-pr` got the merge risk report and `handoff` got a close-out mode. In a rerun of six cases, "can I merge?" loaded `ship-pr` and "wrap up the session" loaded `handoff`; "address the nine review comments" still loaded nothing. In the last row of the table, "CI is green, can I merge?" and "address the nine review comments" loaded no skill. `ship-pr` and `babysit-pr` trigger on an order to ship or babysit, not on a question about readiness. A request to draft a message loaded `unslop`, which is intended.
 
 What the misses show:
 
