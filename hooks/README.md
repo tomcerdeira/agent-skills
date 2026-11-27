@@ -18,6 +18,7 @@ Pre-action (`agent_guard.py pre`, event `PreToolUse` on shell commands). A match
 | `hard-reset` | `git reset --hard`, `git clean -f`, `git checkout -- .`, `git restore .` | off |
 | `branch-delete-remote` | `git push --delete` | off |
 | `merge-publish` | `gh pr merge`, `npm/pnpm/yarn/bun/cargo publish`, `twine upload` | off |
+| `pr-not-draft` | `gh pr create` without `--draft` or `-d` | on |
 
 The four rules that are off block routine work in many repos (solo repos push to `main`; close-out deletes merged branches; repo sync resets). Turn them on per machine or per project with `AGENT_GUARD_ENABLE="push-default-branch,hard-reset"`.
 
@@ -28,6 +29,8 @@ Post-action (`agent_guard.py post`, event `PostToolUse` on file edits). The edit
 | `secrets` | writes a private key, cloud or API key, token, JWT, or a connection string with a password | Secrets pasted into chat end up in files and commits |
 | `test-skip` | adds `.skip`, `.only`, `xit`, `@pytest.mark.skip` and similar to a test file | A skipped test is a silent way to make a red suite green |
 | `new-dependency` | adds or changes a dependency line in a package manifest | New dependencies need a reason |
+| `prose-dash` | puts an em dash or en dash in a `.md`, `.mdx` or `.txt` file | House writing style |
+| `code-comment` (off by default) | adds a comment line to a code file. Lines with `ponytail:`, lint or type directives, and shebangs pass. A `Write` of a whole file counts every comment in it | Comments that restate code rot. Turn on with `AGENT_GUARD_ENABLE="code-comment"` |
 
 ## Override and configuration
 

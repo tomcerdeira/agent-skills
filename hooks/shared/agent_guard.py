@@ -9,9 +9,9 @@ Any parse error exits 0: the guard fails open and never stops normal work.
 Override one rule after the user approves it in the conversation: prefix the
 command with ALLOW_<RULE>=1, for example `ALLOW_FORCE_PUSH=1 git push --force`.
 Turn rules off for good with AGENT_GUARD_DISABLE="rule-a,rule-b".
-Three rules are off by default because they block normal work in many repos:
-push-default-branch, hard-reset, branch-delete-remote. Turn them on with
-AGENT_GUARD_ENABLE="push-default-branch,hard-reset".
+Five rules are off by default because they block normal work in many repos:
+push-default-branch, hard-reset, branch-delete-remote, merge-publish, code-comment.
+Turn them on with AGENT_GUARD_ENABLE="push-default-branch,hard-reset".
 """
 import json
 import os
@@ -45,11 +45,13 @@ PRE_RULES = [
     ("branch-delete-remote", rf"\bgit\b{SEP}\bpush\b{SEP}\s(--delete|-d)\s", "This deletes a remote branch."),
     ("merge-publish", r"\bgh\s+pr\s+merge\b|\b(npm|pnpm|yarn|bun|cargo)\s+publish\b|\btwine\s+upload\b",
      "This merges a pull request or publishes a package. Both need the owner's go."),
+    ("pr-not-draft", rf"\bgh\s+pr\s+create\b(?!{SEP}\s(--draft|-d)\b)",
+     "Open pull requests as drafts: add --draft. A ready PR can start paid CI."),
 ]
 MAX_SCAN = 8000  # ponytail: regex cost grows with length; longer commands are scanned only up to here
 RAW_RULES = {"drop-data"}  # SQL usually sits inside quotes, so scan the raw command
 READ_ONLY = re.compile(r"\s*(grep|rg|ag|git\s+(log|grep|show|diff))\b")  # a search for the words is not the act
-OPT_IN = {"push-default-branch", "hard-reset", "branch-delete-remote", "merge-publish"}
+OPT_IN = {"push-default-branch", "hard-reset", "branch-delete-remote", "merge-publish", "code-comment"}
 LEGACY_FLAGS = {"force-push": "FORCE_PUSH", "prod-deploy": "FORCE_PROD"}  # so an older guard can run beside this one
 
 SECRET_RULES = [
@@ -70,6 +72,23 @@ TEST_SKIP = re.compile(r"\b(describe|it|test)\.(skip|only)\b|\bx(it|describe)\(|
 MANIFESTS = ("package.json", "requirements.txt", "pyproject.toml", "go.mod", "Cargo.toml", "Gemfile")
 DEP_LINE = re.compile(r'^\s*"[@\w./-]+"\s*:\s*"(\^|~|>=|\d|workspace:|npm:|github:|\*)|^\s*[\w.\[\]-]+\s*(==|>=|~=|<=)\s*\d|'
                       r'^\s*[\w-]+\s*=\s*("\^?\d|\{\s*version)|^\s*gem\s+["\']|^\s*(require\s+)?[\w./-]+\.[\w./-]+\s+v\d', re.M)
+PROSE_FILE = re.compile(r"\.(md|mdx|txt)$", re.I)
+DASH = re.compile("[\u2014\u2013]")
+# ponytail: line comments only, by file extension; a real tokenizer if strings that look like comments matter
+COMMENT = {re.compile(r"\.(py|rb)$"): re.compile(r"^\s*#(?!!)"),
+           re.compile(r"\.([cm]?[jt]sx?|go|rs|java|kt|swift|c|h|cpp|cs)$"): re.compile(r"^\s*(//|/\*)")}
+COMMENT_OK = re.compile(r"ponytail:|eslint|biome-ignore|@ts-|prettier-ignore|noqa|type:\s*ignore|pragma|go:|"
+                        r"///\s*<reference|^\s*# -\*-")
+
+
+def new_comments(path, text, old):
+    """Comment lines the edit added: lines of the new text that are not in the replaced text."""
+    for ext, pattern in COMMENT.items():
+        if ext.search(path):
+            before = {l.strip() for l in old.splitlines()}
+            return [l.strip() for l in text.splitlines()
+                    if pattern.match(l) and not COMMENT_OK.search(l) and l.strip() not in before]
+    return []
 
 
 def env_set(name):
@@ -144,6 +163,16 @@ def check_post(payload):
             and payload.get("tool_name") != "Write" and DEP_LINE.search(text)):
         hits.append(("new-dependency", f"{path}: a dependency line was added or changed. Check that the standard library "
                      "or an installed package cannot do the job, and say in your report why it is needed."))
+    if "prose-dash" not in off and PROSE_FILE.search(path) and DASH.search(text):
+        hits.append(("prose-dash", f"{path}: the text has an em dash or en dash. Use a period, a comma, "
+                     "or 'to' for ranges."))
+    if "code-comment" not in off:
+        ti = payload.get("tool_input") or {}
+        olds = [ti] + [e for e in ti.get("edits") or [] if isinstance(e, dict)]
+        added = new_comments(path, text, "\n".join(str(e.get("old_string", "")) for e in olds))
+        if added:
+            hits.append(("code-comment", f"{path}: the edit added {len(added)} comment line(s), first: {added[0][:80]!r}. "
+                         "Delete comments that restate the code. Keep only a constraint the code cannot show."))
     return hits
 
 

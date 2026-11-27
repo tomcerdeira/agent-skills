@@ -53,6 +53,9 @@ class Pre(unittest.TestCase):
         "rm --recursive --force /": "rm-root",
         "git commit -n -m wip": "no-verify",
         "echo ALLOW_FORCE_PUSH=1 && git push --force": "force-push",
+        "gh pr create --title x --body y": "pr-not-draft",
+        "gh pr create --title 'add --draft later' --fill": "pr-not-draft",
+        "gh pr create --fill && echo --draft": "pr-not-draft",
     }
     ALLOW = [
         "git push -u origin feat/x",
@@ -81,6 +84,9 @@ class Pre(unittest.TestCase):
         "gh pr merge 12 --squash",
         "npm publish",
         "cd app && ALLOW_PROD_DEPLOY=1 vercel --prod",
+        "gh pr create -R o/r --draft --fill",
+        "gh pr create -d --title x",
+        "gh pr view 12 && gh pr ready 12",
     ]
 
     def test_blocks(self):
@@ -171,6 +177,29 @@ class Post(unittest.TestCase):
         self.assertIn("src/db.py", err)
         removed = f"*** Begin Patch\n*** Update File: src/db.py\n-URL = '{FAKE_URL}'\n+URL = os.environ['URL']\n*** End Patch"
         self.assertEqual(run("post", {"tool_name": "apply_patch", "tool_input": {"input": removed}})[0], 0)
+
+    def test_prose_dash(self):
+        code, err = run("post", edit("docs/plan.md", "fast \u2014 and safe"))
+        self.assertEqual(code, 2)
+        self.assertIn("[prose-dash]", err)
+        self.assertEqual(run("post", edit("notes.txt", "pages 3\u20135"))[0], 2)
+        self.assertEqual(run("post", edit("docs/plan.md", "fast, and safe - really"))[0], 0)
+        self.assertEqual(run("post", edit("src/a.ts", "const s = '\u2014'"))[0], 0)
+
+    def test_code_comment(self):
+        on = {"AGENT_GUARD_ENABLE": "code-comment"}
+        self.assertEqual(run("post", edit("src/a.ts", "// adds one\nx += 1"))[0], 0)  # off by default
+        code, err = run("post", edit("src/a.ts", "// adds one\nx += 1"), env=on)
+        self.assertEqual(code, 2)
+        self.assertIn("[code-comment]", err)
+        self.assertEqual(run("post", edit("a.py", "x = 1\n    # set x"), env=on)[0], 2)
+        for path, text in (("src/a.ts", "// ponytail: global lock\nx()"), ("src/a.ts", "// eslint-disable-next-line\nx()"),
+                           ("a.py", "#!/usr/bin/env python3\nx = 1  # noqa"), ("a.py", "url = 'http://x/#top'"),
+                           ("README.md", "# Title"), ("src/a.ts", "const u = 'https://x.y'")):
+            self.assertEqual(run("post", edit(path, text), env=on)[0], 0, text)
+        kept = {"tool_name": "Edit", "tool_input": {"file_path": "a.ts", "old_string": "// keep\nx()",
+                                                    "new_string": "// keep\ny()"}}
+        self.assertEqual(run("post", kept, env=on)[0], 0)
 
     def test_disable(self):
         self.assertEqual(run("post", edit("a.test.ts", "it.only('x')"), env={"AGENT_GUARD_DISABLE": "test-skip"})[0], 0)
