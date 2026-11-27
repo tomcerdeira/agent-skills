@@ -56,6 +56,7 @@ The latest mode words hold until the owner changes them. Inside a mode, do not a
 - Fix the general cause, not the reported example. A guard or longer timeout is containment.
 - Before saying a thing does not exist, check every layer on the default branch.
 - Run build, lint, typecheck and tests of each touched package before handing back.
+- Tests: few or none. Write throwaway tests to try things, then delete them; never commit or push them. Commit a test only where a break costs money, security or data, or when asked.
 - Shipped means prod serves the merge commit, the flow works there, and rechecks are set at about 2 h and 24 h.
 
 ### Reporting
@@ -98,7 +99,6 @@ The latest mode words hold until the owner changes them. Inside a mode, do not a
 - Prefer evidence gates over calendar waits, and cheap deterministic methods over model calls.
 
 ## Open questions
-- Tests (confirm with the owner). Working rule: one or two tests per behavior at boundaries, contracts, money, security, data loss, plus a regression test from the real input. Delete tests that pin implementation. An older third-party file says tests first, 80% coverage.
 - Scripts on production: lately the agent runs them after a dry run and a go. If unsure, hand over the command.
 - Review gates: the owner pushed both ways. Tune from real errors; a model verdict never acts alone.
 

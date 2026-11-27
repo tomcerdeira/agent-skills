@@ -100,7 +100,7 @@ How to read a line:
 - Evidence gates, cheap deterministic methods first: GS P20 (5 mixed-class units, 2026-08 to 2026-11, so a default only), DA P25 (5 units), LL P12.
 
 ## Open questions
-- Tests: VD section 4 table (2025-02 to 2026-11). Recent explicit guidance (2026-10 onward, c1, plus a large test pruning under a boundary-test policy in 2026-11) says test boundaries and delete implementation-pinning tests. A third-party rule file the owner edited in 2026-10 still says tests first and 80 percent minimum. A 2026-09 unit says respect the coverage gate while pruning. No unit states the current gate. Ask the owner whether the 80 percent line stays, becomes a CI-only gate, or goes.
+- Tests: settled by the owner on 2026-11-27: few tests or none, temporary tests to try things are not committed or pushed. Before that the evidence conflicted (VD section 4 table, 2025-02 to 2026-11): an older third-party rule file said tests first and 80% coverage, while guidance from 2026-10 and a large test pruning in 2026-11 said test boundaries only.
 - Scripts on production targets: DA section 4. The owner ran migrations and scripts by hand 2025-12 to 2026-07; from 2026-09 the agent runs them on isolated branches or after a go. One superseding unit sits outside the data cluster and was not checked.
 - Review gates: LL section 4 (2026-10, 2026-11, 2026-11). The owner pushed against too many pending items, too few notes and too few flags. Only the method is stable.
 

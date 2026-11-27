@@ -8,4 +8,5 @@
 - New skill `house-code-style`: feature layout, thin routes, exported service instance, no barrels, naming, typed errors. The layout section of the refactor review file now points to it.
 - Removed `prove-it-works`, `ship-readiness`, `delegation-briefs` and `spec-before-build`. They overlapped with `browser-verify`, `soak-check`, `ship-pr`, `babysit-pr`, `handoff`, `orchestrate` and `explore-report`. The plan template and plan review moved into `explore-report`. The merge risk report moved into `ship-pr` and the close-out checklist into `handoff`. Not carried over: the production cutover runbook, and the sub-agent brief and unattended-run rules. They stay in git history.
 - Added a GitHub workflow that runs `scripts/validate` on each push.
+- Test policy settled by the owner: few tests or none; throwaway tests are not committed. Moved from open questions to a rule in `principles/core.md`.
 - Evidence window: 2024-08 to 2026-11-27. See `docs/research-methodology.md`.
