@@ -3,8 +3,9 @@
 
   extract_user_turns.py --out DIR [--since YYYY-MM-DD]
 
-Reads Claude Code sessions (~/.claude/projects/*/*.jsonl) and Codex threads
-(~/.codex/thread_history_1.sqlite and state_5.sqlite, opened read-only). Writes
+Reads Claude Code sessions (~/.claude/projects/*/*.jsonl, or under CLAUDE_CONFIG_DIR)
+and Codex threads (~/.codex/thread_history_1.sqlite and state_5.sqlite, or under
+CODEX_HOME, opened read-only). Writes
 DIR/turns.jsonl: one line per user message with the tail of the agent text before it.
 It drops tool results, system reminders, pasted blocks, sub-agent transcripts, and
 sessions that look like a brief written by another agent. `corr` marks messages that

@@ -6,7 +6,7 @@ Last run: 2026-11-27. Raw answers stay outside the repo.
 
 ### Hooks
 
-`python3 hooks/tests/test_agent_guard.py`: 14 tests pass. They cover triggers, non-triggers, overrides, opt-in rules, bad input, Codex-style input and a time limit. One live run in Claude Code showed a post-action message reaching the agent and a pre-action block working beside an older guard. No live run in Codex.
+`python3 hooks/tests/test_agent_guard.py`: 14 tests pass. They cover triggers, non-triggers, overrides, opt-in rules, bad input, Codex-style input and a time limit. One live run in Claude Code, on an earlier version of the script, showed a post-action message reaching the agent and a pre-action block working beside an older guard. No live run in Codex.
 
 ### Repo validation
 
@@ -40,7 +40,7 @@ What the misses show:
 
 Per case: 15 better with, 13 the same, 2 worse with (`spec-for-other-agent`, `cost-llm-bill`).
 
-Largest gains: `data-backfill` (5 against 1), `maint-update` (4 against 1), `debug-timeout`, `data-drop`, `refactor-dead-code` and `llm-prompt-rule` (each 2 more). Flat at a low score for both arms: `verify-prod-claim`, `verify-after-deploy`, `ship-infra-cutover`, `refactor-split-file`, `llm-model-choice`. In those the model had no tools and said so, and the grader counted that against the checks.
+Largest gains: `data-backfill` (5 against 1), `maint-update` (4 against 1), `debug-timeout`, `data-drop`, `refactor-dead-code` and `llm-prompt-rule` (each 2 more). Flat at a low score for both arms: `verify-prod-claim`, `verify-after-deploy`, `ship-infra-cutover`, `refactor-split-file`, `llm-model-choice`. The cause is not known. The grader's per-check verdicts were not saved.
 
 ## Limits of these numbers
 

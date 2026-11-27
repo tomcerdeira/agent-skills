@@ -69,7 +69,7 @@ Remove: delete the two entries you pasted. Nothing else was installed.
 ## What was tested
 
 - `python3 hooks/tests/test_agent_guard.py`: triggers, non-triggers, overrides, opt-in rules, invalid input, a Codex-style argv command, a Codex-style patch, and a time limit on a 220 KB command.
-- Live in Claude Code (2026-11-27): `PostToolUse` on `Write` showed the `test-skip` message to the agent, and `PreToolUse` let a command through with the legacy flag while an older guard was also installed.
+- Live in Claude Code (2026-11-27), on an earlier version of the script: `PostToolUse` on `Write` showed the `test-skip` message to the agent, and `PreToolUse` let a command through with the legacy flag while an older guard was also installed. The override matching and four rules changed after that run and have unit tests only.
 - Codex: the event names, config shape and stdin fields come from the Codex hooks documentation. The hook has not been run inside Codex. The `apply_patch` field names are the least certain part. Treat Codex support as untested until you run it once.
 
 ## Checks that were considered and left out

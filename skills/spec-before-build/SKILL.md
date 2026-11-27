@@ -5,7 +5,7 @@ description: Runs the phase before code on non-trivial work. Reads the user's wo
 
 # Spec before build
 
-This skill covers everything between the request and the first line of code. The agent works out which mode the user set, reads the current system without changing it, and writes down what it found. In spec mode it then writes a plan that another agent could run cold, and reviews that plan until a pass finds nothing. Two of the owner's most frequent corrections pull in opposite directions. Agents edited code when the owner asked only to explore, and stopped at a plan after the owner said go. Reading the mode is what prevents both.
+This skill covers everything between the request and the first line of code. The agent works out which mode the user set, reads the current system without changing it, and writes down what it found. In plan mode it then writes a plan that another agent could run cold, and reviews that plan until a pass finds nothing. Two of the owner's most frequent corrections pull in opposite directions. Agents edited code when the owner asked only to explore, and stopped at a plan after the owner said go. Reading the mode is what prevents both.
 
 If the repository or team has its own planning skill, runbook or plan template, follow that one and use this skill only to fill gaps, such as missing closing gates.
 
@@ -29,16 +29,16 @@ If the repository or team has its own planning skill, runbook or plan template, 
    | User's words | Mode | Where you stop |
    |---|---|---|
    | "explore", "diagnose first", "just list it", "what's your take", "is it viable", "don't implement yet", "don't edit the doc yet" | Explore | Findings report, then wait |
-   | "spec it out", "plan first", "plan this for later", "if viable, spec it" | Spec | Reviewed plan file, then wait for go |
-   | "implement", "do it", "go", "you decide", a one-letter answer to your options | Build | This skill ends. Run the plan to the end without asking |
+   | "spec it out", "plan first", "plan this for later", "if viable, spec it" | Plan | Reviewed plan file, then wait for go |
+   | "implement", "do it", "go", "you decide", a one-letter answer to your options | Implement | This skill ends. Run the plan to the end without asking |
 
-   In explore and spec modes, change no code, data, config, docs, diagrams or settings. The only files you write are the report and the plan. If the user says "think first" after you began editing, revert what you changed for that request.
+   These are the first three modes of the table in the owner's core principles, with more trigger words. In explore and plan modes, change no code, data, config, docs, diagrams or settings. The only files you write are the report and the plan. If the user says "think first" after you began editing, revert what you changed for that request.
 2. Get the raw request. Fetch the real ticket text and its thread, or copy the user's message word for word. Plans made without the real ticket text got thrown out 3 times. Then restate the core need in one or two sentences.
 3. Explore the current system on the default branch, not on a feature branch that may be many commits behind. Cover the entry points, the data flow, the closest working sibling, the repo's architecture docs and agent instruction files, and open PRs from others that touch the same code. Back every claim with `path:line` or command output.
 4. Find out why each part you might change or remove exists. Use `git log -S'<string>' -- <file>`, `git blame`, the PR and the ticket. If a PR from the last few days set the current behavior, name who and when, and flag it as a decision the owner must confirm before reversing.
 5. Search before you plan anything new. For each route, component, helper, table, job or event the plan would create, search by name, by synonyms and in sibling folders. Record the search terms. Reuse what exists, or extend it with an optional parameter. Plan a new piece only when the search comes back empty.
 6. Write the findings report from [assets/exploration-report-template.md](assets/exploration-report-template.md) into a markdown file. Rank findings with "act now" first. Reply with a short TL;DR, the recommendation and the report's absolute path. In explore mode, stop here and wait.
-7. In spec mode, give a viability take in one paragraph: is it worth doing, the smallest version that meets the need, and the cost of doing nothing.
+7. In plan mode, give a viability take in one paragraph: is it worth doing, the smallest version that meets the need, and the cost of doing nothing.
 8. Write the plan from [assets/plan-template.md](assets/plan-template.md). Keep the template order. Fill every section or write "none". Use exact file paths. Paste the closing gates as written. For a docs-only task, state in the plan that no code may change and name the output file.
 9. Batch the open questions at the end of the plan. Include only decisions that change the outcome and that code, docs or data cannot answer. Number them, give each two options with their cost, and mark your pick so the user can answer "1a 2b". Decide low-stakes details yourself and list them under "Decisions taken".
 10. Review the plan file. Open [references/plan-review.md](references/plan-review.md) and run its passes in order, editing the file after each pass and logging what changed. Run at least two passes. Stop after the first pass that finds nothing, or after three.
@@ -74,7 +74,7 @@ Counts are approximate and overlap.
 ## Done when
 
 - Explore mode: the report file exists at the path you gave, findings are ranked with `path:line` evidence, and `git status --short` shows no change except the report.
-- Spec mode: the plan file has every template section filled or marked "none", the raw request at the top, the closing gates unedited, and a review log with at least two passes. `git status --short` shows only the report and the plan.
+- Plan mode: the plan file has every template section filled or marked "none", the raw request at the top, the closing gates unedited, and a review log with at least two passes. `git status --short` shows only the report and the plan.
 - The reply gives the TL;DR, both paths and the numbered questions with picks.
 
 ## Exceptions and limits
