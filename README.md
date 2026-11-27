@@ -9,7 +9,7 @@ It works with Claude Code and Codex. The skills follow the open Agent Skills for
 | Folder | What | Loaded |
 |---|---|---|
 | `principles/core.md` | The short always-on layer: hard limits, working modes, strong preferences, open questions | Every session, if you opt in |
-| `skills/` | Thirteen task skills plus fifteen workflow skills, each a `SKILL.md` with optional `references/` and `scripts/` | Only when a task matches the description |
+| `skills/` | Nine task skills plus fifteen workflow skills, each a `SKILL.md` with optional `references/` and `scripts/` | Only when a task matches the description |
 | `hooks/` | One standard-library Python guard with pre-action and post-action checks, and its tests | Only if you add it to your harness config |
 | `workflows/` | Three short chains that say which skills to use in which order | When you ask for one |
 | `evals/` | Test cases, a runner and the last measured results | Never; for maintainers |
@@ -21,10 +21,6 @@ It works with Claude Code and Codex. The skills follow the open Agent Skills for
 | Skill | Use it for |
 |---|---|
 | `root-cause-debugging` | A bug, "still broken", a second failed fix |
-| `prove-it-works` | Proof before "done" on visible behavior; checks after a deploy |
-| `ship-readiness` | Risk report before a merge, the PR flow, risky production changes |
-| `spec-before-build` | Explore first, then a plan another agent can run |
-| `delegation-briefs` | Sub-agent briefs, handoffs, unattended runs, close-out |
 | `safe-data-change` | Scripts, backfills, repairs, deletes on real data |
 | `schema-and-query-review` | Table design, migrations, slow queries |
 | `cost-reduction-pass` | Measured cost cuts, caps on paid runs |
@@ -36,7 +32,7 @@ It works with Claude Code and Codex. The skills follow the open Agent Skills for
 
 ### Workflow skills from the team catalog
 
-The owner wrote these for a team skills repo and uses them daily. They were copied here on 2026-11-27 with company names, addresses and setup details removed. The evals do not cover them.
+The owner wrote these for a team skills repo and uses them daily. They were copied here on 2026-11-27 with company names, addresses and setup details removed. On 2026-11-27 they replaced four overlapping skills of this repo (`prove-it-works`, `ship-readiness`, `spec-before-build`, `delegation-briefs`), and `explore-report` took over the plan steps of `spec-before-build`.
 
 | Skill | Use it for |
 |---|---|

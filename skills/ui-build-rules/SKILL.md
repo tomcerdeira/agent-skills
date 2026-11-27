@@ -1,6 +1,6 @@
 ---
 name: ui-build-rules
-description: Builds or changes user interfaces the way the owner wants. Applies the owner's taste (calm, dense, few icons, no nested cards), reuses the nearest existing component, the project's component kit and icon set, changes only what was asked, keeps sibling pages consistent, keeps view state in the URL, makes loading states match the real layout with no flashes or jumps, updates every view after a write, runs list filters and exports on the server over all rows, and retires replaced features completely, background jobs included. Offers 3 to 5 quick local mockups when a design is unclear or rejected. Use when adding or changing a page, component, list, table, filter, dialog, loading state, mutation, dashboard or mobile layout, when the user says "make it nicer", "I don't like it", "redesign this", or when a feature replaces or removes an older one. Do not use to prove a finished UI change works in a browser (use prove-it-works), for backend-only work, or for a copy change or a one-value style tweak.
+description: Builds or changes user interfaces the way the owner wants. Applies the owner's taste (calm, dense, few icons, no nested cards), reuses the nearest existing component, the project's component kit and icon set, changes only what was asked, keeps sibling pages consistent, keeps view state in the URL, makes loading states match the real layout with no flashes or jumps, updates every view after a write, runs list filters and exports on the server over all rows, and retires replaced features completely, background jobs included. Offers 3 to 5 quick local mockups when a design is unclear or rejected. Use when adding or changing a page, component, list, table, filter, dialog, loading state, mutation, dashboard or mobile layout, when the user says "make it nicer", "I don't like it", "redesign this", or when a feature replaces or removes an older one. Do not use to prove a finished UI change works in a browser (use browser-verify), for backend-only work, or for a copy change or a one-value style tweak.
 ---
 
 # UI build rules
@@ -18,7 +18,7 @@ If the repository or team has its own UI guide, design system rules or skill for
 
 ## When not to use
 
-- Proving the change works in the real flow. Use `prove-it-works` after this skill.
+- Proving the change works in the real flow. Use `browser-verify` after this skill.
 - Backend work with no UI effect.
 
 ## Procedure
@@ -103,7 +103,7 @@ The report shows:
 - Before and after pictures at desktop and phone width, light and dark where the app has both.
 - For a replacement or removal, the completed retire checklist with its log check.
 
-The browser pass itself runs under `prove-it-works`. Use it next to verify the change in the real flow.
+The browser pass itself runs under `browser-verify`. Use it next to verify the change in the real flow.
 
 ## Exceptions and limits
 

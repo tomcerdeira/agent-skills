@@ -104,10 +104,10 @@ The latest mode words hold until the owner changes them. Inside a mode, do not a
 
 ## Skills
 - `root-cause-debugging`: a bug, "still broken", a second failed fix.
-- `prove-it-works`: before "done" on visible behavior; post-deploy rechecks.
-- `ship-readiness`: pre-merge risk report, the PR flow, risky production changes.
-- `spec-before-build`: explore first; write a plan another agent can run.
-- `delegation-briefs`: sub-agent briefs, handoffs, unattended runs, close-out.
+- `browser-verify`, `soak-check`: proof before "done"; checks after a deploy.
+- `ship-pr`, `babysit-pr`: the PR flow, merge gates, production check.
+- `explore-report`: explore first; a plan another agent can run.
+- `handoff`, `orchestrate`: handoffs, parallel sub-agents.
 - `safe-data-change`: scripts, backfills, repairs, deletes.
 - `schema-and-query-review`: table design, migrations, slow queries.
 - `cost-reduction-pass`: measured cost cuts, caps on paid runs.

@@ -21,7 +21,7 @@ If the repository or team has its own eval harness, runbook or skill for this jo
 
 - Cost work with no model involved, such as queries, hosting or vendor calls. Use `cost-reduction-pass`.
 - A pure refactor where the rendered prompt and tool definitions stay byte for byte the same. Diff them to prove it, then skip the eval.
-- Proving a finished non-LLM change works. Use `prove-it-works`.
+- Proving a finished non-LLM change works. Use `browser-verify`.
 
 ## Procedure
 

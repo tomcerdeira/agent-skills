@@ -1,6 +1,6 @@
 # Plan review passes
 
-Open this at step 10 of the procedure. Run the passes in order on the plan file itself. After each pass, edit the file and add one line to its review log: the pass number and what changed. Stop after the first pass that changes nothing, or after pass 3.
+Open this at step 7 of plan mode. Run the passes in order on the plan file itself. After each pass, edit the file and add one line to its review log: the pass number and what changed. Stop after the first pass that changes nothing, or after pass 3.
 
 ## Pass 1: against the request
 

@@ -1,6 +1,6 @@
 ---
 name: root-cause-debugging
-description: Finds the real cause of a bug before any fix lands. Works from the real failing input, proves which code the environment runs, checks recent changes and a working reference, runs a control that could prove the hypothesis wrong, adds its own logs, and fixes the whole class of the bug instead of the one reported example. Use when a user reports a bug, says "still not working", "it worked before", "why is this failing", "find the root cause", when a fix had no visible effect, after a second failed fix attempt, or when errors, timeouts or retries spike. Do not use to prove that a finished change works before calling it done (use prove-it-works), for checks after a production deploy, or to raise the accuracy of a prompt, model or classifier (use llm-change-eval).
+description: Finds the real cause of a bug before any fix lands. Works from the real failing input, proves which code the environment runs, checks recent changes and a working reference, runs a control that could prove the hypothesis wrong, adds its own logs, and fixes the whole class of the bug instead of the one reported example. Use when a user reports a bug, says "still not working", "it worked before", "why is this failing", "find the root cause", when a fix had no visible effect, after a second failed fix attempt, or when errors, timeouts or retries spike. Do not use to prove that a finished change works before calling it done (use browser-verify), for checks after a production deploy, or to raise the accuracy of a prompt, model or classifier (use llm-change-eval).
 ---
 
 # Root-cause debugging
@@ -18,7 +18,7 @@ If the repository or team has its own debugging runbook or skill, follow that on
 
 ## When not to use
 
-- Proving a finished change works end to end. Use `prove-it-works`.
+- Proving a finished change works end to end. Use `browser-verify`.
 - Watching production after a deploy.
 - A design or feature request with no failure involved.
 
@@ -80,7 +80,7 @@ The report shows all of these:
 - The sibling audit, listing each place with the same pattern and its status.
 - A diff with no failed-attempt code and no debug logs left in it.
 
-Then use `prove-it-works` to verify the change in the real flow.
+Then use `browser-verify` to verify the change in the real flow.
 
 ## Exceptions and limits
 

@@ -19,9 +19,9 @@ A summary of what the evidence shows, with private detail removed. The full repo
 
 | Cluster | Units | Main lessons | Lives in |
 |---|---|---|---|
-| Agents and communication | about 330 | Act inside the mode the owner set; do every step yourself; short reports with a decision | `principles/core.md`, `delegation-briefs`, `spec-before-build` |
-| Git and scope | about 300 | Never commit, push or merge past the words given; change only what was named | `principles/core.md`, `ship-readiness`, guard hook (force push, hook skipping, author override; merge and publish as an opt-in rule) |
-| Verification and debugging | about 330 | Prove the real flow; prove the environment runs your code; stop after two failed fixes | `root-cause-debugging`, `prove-it-works` |
+| Agents and communication | about 330 | Act inside the mode the owner set; do every step yourself; short reports with a decision | `principles/core.md`, `handoff`, `explore-report` |
+| Git and scope | about 300 | Never commit, push or merge past the words given; change only what was named | `principles/core.md`, `ship-pr`, guard hook (force push, hook skipping, author override; merge and publish as an opt-in rule) |
+| Verification and debugging | about 330 | Prove the real flow; prove the environment runs your code; stop after two failed fixes | `root-cause-debugging`, `browser-verify` |
 | Code and architecture | about 280 | Reuse before writing; no early abstraction; refactors keep behavior | `behavior-preserving-refactor`, `principles/core.md` |
 | Data | about 220 | Dry run, limit, sample, then all; know every reader before a drop | `safe-data-change`, `schema-and-query-review` |
 | Frontend | about 300 | Calm UI, existing components, state in the URL, no loading flash | `ui-build-rules` |
