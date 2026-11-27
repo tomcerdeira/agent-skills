@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Link this repo's skills into your agent harnesses. Dry run by default.
+
+  scripts/install                       show what would change
+  scripts/install --apply               create the skill links
+  scripts/install --principles --apply  also add the principles block to your global instruction files
+  scripts/install --uninstall --apply   remove the links (and the block, with --principles)
+  scripts/install --only claude         limit to one harness: claude or codex
+
+Skills: creates and removes only symlinks that point into this repo. It never
+overwrites a real folder or a link that points somewhere else.
+Principles (opt-in): writes one marked block into ~/.claude/CLAUDE.md (an @import
+line) and ~/.codex/AGENTS.md (the text, because Codex has no import). It touches
+nothing outside the markers. Rerun after `git pull` to refresh the Codex copy.
+Hooks are never installed by this script. `scripts/install --print-hooks` prints
+the config to paste. See hooks/README.md.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+SKILLS = os.path.join(REPO, "skills")
+CORE = os.path.join(REPO, "principles", "core.md")
+CLAUDE_DIR = os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude"
+CODEX_DIR = os.environ.get("CODEX_HOME") or "~/.codex"
+CATALOGS = {"claude": f"{CLAUDE_DIR}/skills", "codex": "~/.agents/skills"}
+DOCS = {"claude": f"{CLAUDE_DIR}/CLAUDE.md", "codex": f"{CODEX_DIR}/AGENTS.md"}
+BEGIN, END = "<!-- agent-skills:begin (managed by scripts/install) -->", "<!-- agent-skills:end -->"
+BLOCK = re.compile(r"(?:\n\n)?" + re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n?", re.S)
+
+
+def ours(link):
+    if not os.path.islink(link):
+        return False
+    target = os.path.normpath(os.path.join(os.path.dirname(link), os.readlink(link)))
+    return target.startswith(SKILLS + os.sep)
+
+
+def skill_steps(catalog, uninstall):
+    names = sorted(d for d in os.listdir(SKILLS) if os.path.isfile(os.path.join(SKILLS, d, "SKILL.md")))
+    steps = []
+    if os.path.isdir(catalog):
+        for entry in sorted(os.listdir(catalog)):
+            link = os.path.join(catalog, entry)
+            if ours(link) and (uninstall or entry not in names):
+                steps.append(("remove", link, None))
+    if uninstall:
+        return steps
+    for name in names:
+        link, target = os.path.join(catalog, name), os.path.join(SKILLS, name)
+        if ours(link) and os.readlink(link) == target:
+            continue
+        if os.path.lexists(link) and not ours(link):
+            steps.append(("skip", link, "something else with this name is already there"))
+        else:
+            steps.append(("link", link, target))
+    return steps
+
+
+def principles_text(harness):
+    if harness == "claude":
+        body = f"@{CORE}"
+    else:
+        with open(CORE) as fh:
+            body = fh.read().strip()
+    return f"{BEGIN}\n{body}\n{END}\n"
+
+
+def principles_step(harness, uninstall):
+    path = os.path.expanduser(DOCS[harness])
+    old = open(path).read() if os.path.isfile(path) else ""
+    new = BLOCK.sub("", old)  # text outside the block is never touched
+    if not uninstall:
+        new += ("\n\n" if new else "") + principles_text(harness)
+    return None if new == old else ("update", path, new)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--uninstall", action="store_true")
+    ap.add_argument("--principles", action="store_true")
+    ap.add_argument("--only", choices=sorted(CATALOGS))
+    ap.add_argument("--print-hooks", action="store_true", help="print the hook config to paste, then exit")
+    args = ap.parse_args()
+    if args.print_hooks:
+        guard = os.path.join(REPO, "hooks", "shared", "agent_guard.py")
+        hook = lambda mode: {"type": "command", "command": f'python3 "{guard}" {mode}', "timeout": 10}
+        print(json.dumps({"hooks": {
+            "PreToolUse": [{"matcher": "Bash|exec_command", "hooks": [hook("pre")]}],
+            "PostToolUse": [{"matcher": "Write|Edit|MultiEdit|apply_patch", "hooks": [hook("post")]}]}}, indent=2))
+        return 0
+    would = "" if args.apply else "would "
+    for harness in CATALOGS:
+        if args.only and args.only != harness:
+            continue
+        catalog = os.path.expanduser(CATALOGS[harness])
+        for action, link, extra in skill_steps(catalog, args.uninstall):
+            print(f"{would}{action}: {link}" + (f"  ({extra})" if action == "skip" else ""))
+            if not args.apply or action == "skip":
+                continue
+            if os.path.islink(link):
+                os.unlink(link)
+            if action == "link":
+                os.makedirs(catalog, exist_ok=True)
+                os.symlink(extra, link)
+        step = principles_step(harness, args.uninstall) if args.principles or args.uninstall else None
+        if step:
+            print(f"{would}update the agent-skills block in: {step[1]}")
+            if args.apply:
+                os.makedirs(os.path.dirname(step[1]), exist_ok=True)
+                with open(step[1] + ".agent-skills.tmp", "w") as fh:
+                    fh.write(step[2])
+                os.replace(step[1] + ".agent-skills.tmp", step[1])
+    print("Done." if args.apply else "\nDry run. Nothing changed. Add --apply to do it.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

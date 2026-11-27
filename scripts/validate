@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Check the repo before a commit or a publish. Exit 1 on any problem.
+
+  scripts/validate                      format, links, secrets, personal paths, hook tests, install round trip
+  scripts/validate --denylist FILE      also fail on any term in FILE (one per line, case-insensitive).
+                                        Keep that file outside this repo: it lists private names.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+sys.path.insert(0, os.path.join(REPO, "hooks", "shared"))
+sys.dont_write_bytecode = True
+from agent_guard import PLACEHOLDER, SECRET_RULES  # noqa: E402
+
+PORTABLE_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+LINK = re.compile(r"\[[^\]]*\]\(([^)#\s]+)(#[^)]*)?\)")
+PERSONAL = re.compile(r"/Users/[a-z]|/home/[a-z]+/|C:\\Users\\", re.I)
+TEXT_EXT = (".md", ".py", ".json", ".toml", ".sh", ".yaml", ".yml", ".txt", "")
+problems = []
+
+
+def bad(path, msg):
+    problems.append(f"{os.path.relpath(path, REPO)}: {msg}")
+
+
+def frontmatter(path, text):
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if not m:
+        bad(path, "no frontmatter")
+        return {}
+    out = {}
+    for line in m.group(1).splitlines():
+        if line and not line.startswith((" ", "\t", "#")) and ":" in line:
+            k, v = line.split(":", 1)
+            out[k.strip()] = v.strip().strip("\"'")
+    return out
+
+
+def check_skill(folder):
+    path = os.path.join(folder, "SKILL.md")
+    text = open(path).read()
+    fm = frontmatter(path, text)
+    name = os.path.basename(folder)
+    if fm.get("name") != name:
+        bad(path, f"name '{fm.get('name')}' must equal the folder name '{name}'")
+    if not NAME.match(name) or len(name) > 64:
+        bad(path, "name must be 1-64 chars of a-z, 0-9 and single hyphens")
+    desc = fm.get("description", "")
+    if not 1 <= len(desc) <= 1024:
+        bad(path, f"description must be 1-1024 chars (is {len(desc)})")
+    if "use when" not in desc.lower() and "use for" not in desc.lower() and "use before" not in desc.lower():
+        bad(path, "description must say when to use the skill ('Use when ...')")
+    for key in set(fm) - PORTABLE_KEYS:
+        bad(path, f"frontmatter key '{key}' is not portable across harnesses")
+    if text.count("\n") > 500:
+        bad(path, "SKILL.md is over 500 lines; move detail to references/")
+
+
+def check_text(path, text, deny):
+    for target, _ in LINK.findall(text):
+        if re.match(r"^[a-z]+:", target):
+            continue
+        if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(path), target))):
+            bad(path, f"broken link: {target}")
+    if PERSONAL.search(text):
+        bad(path, "contains a personal absolute path")
+    for label, pattern in SECRET_RULES:
+        m = re.search(pattern, text)
+        if m and not PLACEHOLDER.search(m.group(0)):
+            bad(path, f"possible {label}")
+    if path.endswith(".md") and ("\u2014" in text or "\u2013" in text):
+        bad(path, "contains an em or en dash (house style: use a period or comma)")
+    for term in deny:
+        if re.search(r"(?<![a-z0-9])" + re.escape(term) + r"(?![a-z0-9])", text, re.I):
+            bad(path, f"contains denylisted term '{term}'")
+
+
+def run(cmd, env=None):
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=REPO, env={**os.environ, **(env or {})})
+
+
+def check_install():
+    with tempfile.TemporaryDirectory() as home:
+        env = {"HOME": home, "CLAUDE_CONFIG_DIR": "", "CODEX_HOME": ""}  # never touch the real config
+        os.makedirs(os.path.join(home, ".claude", "skills", "zz-real-folder"))
+        open(os.path.join(home, ".claude", "CLAUDE.md"), "w").write("# mine\nkeep this line\n")
+        dry = run([sys.executable, "scripts/install", "--principles"], env)
+        if os.path.exists(os.path.join(home, ".agents")):
+            bad(os.path.join(REPO, "scripts/install"), "dry run changed the filesystem")
+        for _ in range(2):  # twice: must be idempotent
+            p = run([sys.executable, "scripts/install", "--principles", "--apply"], env)
+        skills = sorted(os.listdir(os.path.join(REPO, "skills")))
+        for cat in (".claude/skills", ".agents/skills"):
+            for s in skills:
+                if not os.path.isfile(os.path.join(home, cat, s, "SKILL.md")):
+                    bad(os.path.join(REPO, "scripts/install"), f"{cat}/{s} not linked: {p.stdout[-200:]}{p.stderr[-200:]}")
+        claude_md = open(os.path.join(home, ".claude", "CLAUDE.md")).read()
+        if claude_md.count("agent-skills:begin") != 1 or "keep this line" not in claude_md:
+            bad(os.path.join(REPO, "scripts/install"), "principles block not idempotent or user text lost")
+        run([sys.executable, "scripts/install", "--uninstall", "--apply"], env)
+        left = [e for e in os.listdir(os.path.join(home, ".claude", "skills")) if e != "zz-real-folder"]
+        after = open(os.path.join(home, ".claude", "CLAUDE.md")).read()
+        if left or after != "# mine\nkeep this line\n" or dry.returncode:
+            bad(os.path.join(REPO, "scripts/install"), f"uninstall left things behind: {left}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--denylist")
+    args = ap.parse_args()
+    deny = []
+    if args.denylist:
+        deny = [l.strip().lower() for l in open(args.denylist) if l.strip() and not l.startswith("#")]
+    skills_dir = os.path.join(REPO, "skills")
+    for name in sorted(os.listdir(skills_dir)):
+        if os.path.isdir(os.path.join(skills_dir, name)):
+            if os.path.isfile(os.path.join(skills_dir, name, "SKILL.md")):
+                check_skill(os.path.join(skills_dir, name))
+            else:
+                bad(os.path.join(skills_dir, name), "skill folder without SKILL.md")
+    for root, dirs, files in os.walk(REPO):
+        dirs[:] = [d for d in dirs if d not in (".git", "__pycache__", "node_modules")]
+        for f in files:
+            path = os.path.join(root, f)
+            if os.path.splitext(f)[1] not in TEXT_EXT:
+                continue
+            try:
+                text = open(path).read()
+            except UnicodeDecodeError:
+                continue
+            check_text(path, text, deny)
+            if f.endswith(".json"):
+                try:
+                    json.loads(text)
+                except ValueError as e:
+                    bad(path, f"invalid JSON: {e}")
+    tracked = run(["git", "ls-files"]).stdout.split()
+    for t in tracked:
+        if t.endswith(".pyc") or "__pycache__" in t:
+            bad(os.path.join(REPO, t), "compiled Python file is tracked by git")
+    tests = run([sys.executable, "hooks/tests/test_agent_guard.py"])
+    if tests.returncode:
+        bad(os.path.join(REPO, "hooks/tests/test_agent_guard.py"), "hook tests failed:\n" + tests.stderr[-800:])
+    check_install()
+    for p in problems:
+        print("FAIL", p)
+    print(f"{len(problems)} problem(s)" if problems else "OK")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
