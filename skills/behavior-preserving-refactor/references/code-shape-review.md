@@ -34,29 +34,9 @@ The owner's view on abstractions changed. Until about 2025 the owner's reviews a
 - Make a new file for code shared by two consumers, or for a file far past normal size. Inside one module, organize with named functions or methods first.
 - Split a very large file by topic, one section per slice.
 
-## Layout (the owner's preference for backends the owner owns)
+## Layout
 
-The owner prefers one folder per feature, with the same layer folders in each:
-
-```
-src/
-  features/
-    <feature>/
-      models/        types, DTOs, schemas
-      persistence/   the only code that talks to storage
-      services/      business logic, no storage knowledge
-      routes/        parse, validate, apply middleware, delegate
-      helpers/       pure functions
-      constants.ts
-  shared/            never imports from features/
-```
-
-- A feature that needs another one calls that feature's service.
-- Route handlers stay thin: no business logic, no database or LLM calls, no request object passed down.
-- Middleware every route in a router needs goes once on the router.
-- Merge a feature too small to stand alone. Split one that does several jobs.
-- In the owner's TypeScript services the owner writes each service and repository as a class and exports one instance at the bottom (`export const fooService = new FooService()`), not the class. This is the owner's house style, not a general rule.
-- When the repo has a different established layout, follow the repo.
+The owner's layout rules (feature folders, thin routes, one exported instance per service class) are in the `house-code-style` skill. Open it when the refactor moves code between folders or layers. When the repo has a different established layout, follow the repo.
 
 ## Other checks
 

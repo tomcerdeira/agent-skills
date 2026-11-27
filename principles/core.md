@@ -1,6 +1,6 @@
 # Working principles
 
-The owner's preferences for coding agents, mined from two years of sessions.
+The owner's preferences for coding agents, from 2 years of sessions.
 Precedence: the user's message in this conversation wins, then the repo's own instructions, then this file.
 
 ## Hard constraints
@@ -111,7 +111,8 @@ The latest mode words hold until the owner changes them. Inside a mode, do not a
 - `safe-data-change`: scripts, backfills, repairs, deletes.
 - `schema-and-query-review`: table design, migrations, slow queries.
 - `cost-reduction-pass`: measured cost cuts, caps on paid runs.
-- `behavior-preserving-refactor`: cleanups and refactors, proving code unused.
-- `ui-build-rules`: UI state, loading, lists, design options.
+- `behavior-preserving-refactor`: cleanups, refactors, proving code unused.
+- `house-code-style`: layout and names for new code.
+- `ui-build-rules`: UI state, loading, lists, options.
 - `llm-change-eval`: prompt, tool, agent changes measured on real runs.
-- `skill-maintenance`: updating this repo from new evidence.
+- `skill-maintenance`: updating this repo.

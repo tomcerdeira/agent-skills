@@ -9,7 +9,7 @@ It works with Claude Code and Codex. The skills follow the open Agent Skills for
 | Folder | What | Loaded |
 |---|---|---|
 | `principles/core.md` | The short always-on layer: hard limits, working modes, strong preferences, open questions | Every session, if you opt in |
-| `skills/` | Twelve task skills plus fifteen workflow skills, each a `SKILL.md` with optional `references/` and `scripts/` | Only when a task matches the description |
+| `skills/` | Thirteen task skills plus fifteen workflow skills, each a `SKILL.md` with optional `references/` and `scripts/` | Only when a task matches the description |
 | `hooks/` | One standard-library Python guard with pre-action and post-action checks, and its tests | Only if you add it to your harness config |
 | `workflows/` | Three short chains that say which skills to use in which order | When you ask for one |
 | `evals/` | Test cases, a runner and the last measured results | Never; for maintainers |
@@ -31,6 +31,7 @@ It works with Claude Code and Codex. The skills follow the open Agent Skills for
 | `behavior-preserving-refactor` | Cleanups and refactors, proving code unused |
 | `ui-build-rules` | UI state, loading, lists, design options |
 | `llm-change-eval` | Prompt, tool and agent changes measured on real runs |
+| `house-code-style` | Layout, naming and errors for new projects, services and features |
 | `skill-maintenance` | Updating this repo from new evidence |
 
 ### Workflow skills from the team catalog
