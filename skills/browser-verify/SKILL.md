@@ -26,6 +26,7 @@ Preferred setup: a CDP-debuggable Chrome the user keeps running, already logged 
 Then drive it with your environment's browser tooling, agent-browser CLI against port 9222, or native browser tools.
 
 - After `agent-browser --cdp 9222 tab new`, run `agent-browser --cdp 9222 set viewport 1400 900` and reload. Without it, virtualized lists can stay as grey placeholders and look like a bug in the branch.
+- Wait for a condition, not for a time. Use `agent-browser wait <selector>`, `wait --text <text>` or `wait --load networkidle`. Do not put `sleep` before a browser command. A fixed sleep is too long on a fast page and too short on a slow one.
 - On a page backed by live data, never click by text. A text match once hit a settings chip and sent a real write. Take `snapshot -i` and click a ref you checked.
 - In T3 Code, the `preview_*` tools open a tab the user can watch. Use them when the user asked for a browser check and no CDP Chrome is up. The tab renders about one frame a second between tool calls, so it cannot prove an animation. Check the wiring there and ask the user to watch the motion in a real browser.
 - If no logged-in browser can be reached, say so in the report and name the flow the user must drive. Do not report the change as verified.

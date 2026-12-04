@@ -30,7 +30,7 @@ PRE_RULES = [
     ("author-override", rf"\bgit\b{SEP}(-c\s+user\.(email|name)=|"
                         rf"\b(commit|merge|rebase|cherry-pick|am|revert)\b{SEP}\s--author[=\s])",
      "Do not override git author identity. Use the repo's configured identity."),
-    ("prod-deploy", rf"\b(vercel\b{SEP}(\s--prod\b|\spromote\b)|netlify\b{SEP}\s--prod\b|"
+    ("prod-deploy", rf"\b(vercel\b(?!\s+(ls|list|inspect|logs|metrics)\b){SEP}(\s--prod\b|\spromote\b)|netlify\b{SEP}\s--prod\b|"
                     rf"fly\s+deploy\b|firebase\s+deploy\b|wrangler\s+(deploy|publish)\b|"
                     rf"terraform\b{SEP}\s(apply|destroy)\b|kubectl\b{SEP}\s(delete|apply)\b)",
      "This changes a live environment."),

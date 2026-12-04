@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04
+
+- `browser-verify`: wait for a condition with `agent-browser wait`, not with `sleep`. Evidence: 2,341 shell calls slept before a browser command in 135 days, 1,481 of them in the last full month.
+- `orchestrate`: states the limit of 20 concurrent subagents. Evidence: 119 launches failed on it.
+- Guard: `prod-deploy` lets `vercel ls`, `list`, `inspect`, `logs` and `metrics` pass with `--prod`. Evidence: 96 of 135 blocks were these read-only commands.
+
 ## 2026-11-27
 
 - First version. Twelve skills, the core principles, the guard hook with tests, three workflows, the installer and the validator.
