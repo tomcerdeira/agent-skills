@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15
+
+- New skill `catch-up`: reopens an old thread, checks live state, then drops the work or brings it up to date with `pr-sync`. Written fresh from an MIT-licensed public skill of the same name. Force-push and comments on a teammate's PR still need the owner's go.
+
 ## 2026-12-04
 
 - `browser-verify`: wait for a condition with `agent-browser wait`, not with `sleep`. Evidence: 2,341 shell calls slept before a browser command in 135 days, 1,481 of them in the last full month.

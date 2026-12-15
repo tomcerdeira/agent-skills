@@ -28,7 +28,7 @@ Some workflow skills assume pull requests, CI and preview deploys.
 | Folder | What | Loaded |
 |---|---|---|
 | `principles/core.md` | The short always-on layer: hard limits, working modes, strong preferences, open questions | Every session, if you opt in |
-| `skills/` | Nine task skills plus fifteen workflow skills, each a `SKILL.md` with optional `references/` and `scripts/` | Only when a task matches the description |
+| `skills/` | Ten task skills plus fifteen workflow skills, each a `SKILL.md` with optional `references/` and `scripts/` | Only when a task matches the description |
 | `hooks/` | One standard-library Python guard with pre-action and post-action checks, and its tests | Only if you add it to your harness config |
 | `workflows/` | Three short chains that say which skills to use in which order | When you ask for one |
 | `evals/` | Test cases, a runner and the last measured results | Never; for maintainers |
@@ -48,6 +48,7 @@ Some workflow skills assume pull requests, CI and preview deploys.
 | `llm-change-eval` | Prompt, tool and agent changes measured on real runs |
 | `house-code-style` | Layout, naming and errors for new projects, services and features |
 | `skill-maintenance` | Updating this repo from new evidence |
+| `catch-up` | Reopen an old thread: drop the work or bring it up to date |
 
 ### Workflow skills from the team catalog
 
@@ -128,6 +129,7 @@ flowchart TD
   ship_pr -->|"after deploy"| soak_check
   preview --> browser_verify
   local_repo_parity --> pr_sync
+  catch_up["catch-up"] -->|"on continue"| pr_sync
 ```
 
 The next diagram shows which skills run `cleanup-pass`.
