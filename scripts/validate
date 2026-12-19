@@ -129,7 +129,7 @@ def main():
         dirs[:] = [d for d in dirs if d not in (".git", "__pycache__", "node_modules")]
         for f in files:
             path = os.path.join(root, f)
-            if os.path.splitext(f)[1] not in TEXT_EXT:
+            if f == ".git" or os.path.splitext(f)[1] not in TEXT_EXT:
                 continue
             try:
                 text = open(path).read()
