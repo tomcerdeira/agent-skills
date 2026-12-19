@@ -22,6 +22,7 @@ From a review of one month of real sessions. Owner's decision to build all six.
 - `soak-check`, `preview`: a log call that the retention limit rejects is not repeated.
 - Shell examples in `start-work`, `preview`, `ship-pr` and `pr-sync` quote their arguments and carry no trailing comments.
 - Hooks: the post-edit rules now fire in Codex. Codex sends the `apply_patch` text in `tool_input.command`, which the guard did not read. Each file of a patch is checked under its own path.
+- Hooks README: the Codex results are from a live run with the hook installed and trusted.
 - Hooks: `code-comment` is advisory. Alone, it exits 0 and sends a note through `additionalContext`. Stronger rules still exit 2.
 
 ## 2026-12-15
