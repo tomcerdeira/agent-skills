@@ -9,6 +9,7 @@ From a review of one month of real sessions. Owner's decision to build all six.
 - PR waits follow one rule in `babysit-pr`: push first, then one `watch_pull_request` in T3 Code or one blocking `gh pr checks --watch` elsewhere, never a sleep loop. `ship-pr` and `pr-sync` point to it. A deploy wait is a separate single wait.
 - `soak-check`, `preview`: a log call that the retention limit rejects is not repeated.
 - Shell examples in `start-work`, `preview`, `ship-pr` and `pr-sync` quote their arguments and carry no trailing comments.
+- Hooks: the post-edit rules now fire in Codex. Codex sends the `apply_patch` text in `tool_input.command`, which the guard did not read. Each file of a patch is checked under its own path.
 - Hooks: `code-comment` is advisory. Alone, it exits 0 and sends a note through `additionalContext`. Stronger rules still exit 2.
 - `scripts/validate` skips the `.git` file of a linked worktree.
 

@@ -56,7 +56,7 @@ Remove: delete the two entries you pasted. Nothing else was installed.
 ## Contract
 
 - Events: `PreToolUse` with matcher `Bash|exec_command`; `PostToolUse` with matcher `Write|Edit|MultiEdit|apply_patch`.
-- Input: stdin JSON with `tool_name` and `tool_input`. Pre reads `tool_input.command` or `tool_input.cmd` (string or argv list). Post reads `tool_input.file_path` or `path`, and the new text from `content`, `new_string`, `edits[].new_string`, or a patch in `input` or `patch` (only added lines of a patch count).
+- Input: stdin JSON with `tool_name` and `tool_input`. Pre reads `tool_input.command` or `tool_input.cmd` (string or argv list). Post reads `tool_input.file_path` or `path`, and the new text from `content`, `new_string`, `edits[].new_string`, or a patch in `input`, `patch` or `command` (Codex sends the `apply_patch` text in `command`). Only added lines of a patch count, and each file of a patch is checked under its own path.
 - Output: exit 0 and silence when nothing matches. Exit 2 with one line per rule on stderr when something matches. When `code-comment` is the only match, exit 0 and print one JSON object on stdout: `{"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "..."}}`. Claude Code and Codex both add `additionalContext` to the model's context without an error. When `code-comment` matches beside another rule, it is one more stderr line in the exit 2 output.
 - Failure handling: invalid JSON, missing fields, an unknown mode, or any internal error exits 0. The guard fails open. A broken guard must not stop work.
 - Runtime: about 20 ms per call, measured on one laptop (Python start). Commands are scanned up to 8,000 characters and edits up to 400,000. Set the hook timeout to 10 seconds.
@@ -74,7 +74,8 @@ Remove: delete the two entries you pasted. Nothing else was installed.
 
 - `python3 hooks/tests/test_agent_guard.py`: triggers, non-triggers, overrides, opt-in rules, invalid input, a Codex-style argv command, a Codex-style patch, and a time limit on a 220 KB command.
 - Live in Claude Code (2026-11-27), on an earlier version of the script: `PostToolUse` on `Write` showed the `test-skip` message to the agent, and `PreToolUse` let a command through with the legacy flag while an older guard was also installed. The override matching and four rules changed after that run and have unit tests only. So does the advisory `code-comment` note.
-- Codex: the event names, config shape and stdin fields come from the Codex hooks documentation. The hook has not been run inside Codex. The `apply_patch` field names are the least certain part. Treat Codex support as untested until you run it once.
+- Live in Claude Code 2.1.346 (2026-12-19): a `Write` that added one comment line gave the agent the `code-comment` note through `additionalContext`, with no error.
+- Live in Codex CLI 0.179.0 (2026-12-19): `apply_patch` sends the patch text in `tool_input.command`, and the shell tool is named `Bash`. A patch with an em dash in a `.md` file exited 2 and the agent quoted the `prose-dash` message. The `code-comment` note ran and exited 0, but the agent did not repeat it in that run, so treat the note as unproven in Codex.
 
 ## Checks that were considered and left out
 

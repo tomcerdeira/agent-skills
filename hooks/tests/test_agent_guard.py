@@ -183,6 +183,17 @@ class Post(unittest.TestCase):
         removed = f"*** Begin Patch\n*** Update File: src/db.py\n-URL = '{FAKE_URL}'\n+URL = os.environ['URL']\n*** End Patch"
         self.assertEqual(run("post", {"tool_name": "apply_patch", "tool_input": {"input": removed}})[0], 0)
 
+    def test_codex_patch_in_command(self):
+        def patch(body):
+            return {"tool_name": "apply_patch", "tool_input": {"command": f"*** Begin Patch\n{body}\n*** End Patch"}}
+        two = f"*** Add File: notes.md\n+plain text\n*** Update File: src/db.py\n-old\n+URL = '{FAKE_URL}'"
+        code, err = run("post", patch(two))
+        self.assertEqual(code, 2)
+        self.assertIn("secrets", err)
+        self.assertIn("src/db.py", err)
+        self.assertEqual(run("post", patch("*** Add File: src/a.py\n+x = 1")), (0, ""))
+        self.assertEqual(run("post", {"tool_name": "Bash", "tool_input": {"command": f"echo '{FAKE_URL}'"}}), (0, ""))
+
     def test_prose_dash(self):
         code, err = run("post", edit("docs/plan.md", "fast \u2014 and safe"))
         self.assertEqual(code, 2)
