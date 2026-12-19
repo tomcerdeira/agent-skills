@@ -20,9 +20,10 @@ Two more hard rules from recorded incidents. Never `git stash` on a tree other a
 1. **Assess.**
    ```
    git fetch origin -q
-   git rev-list --count HEAD..origin/<base>        # how far behind
-   git log origin/<base> --oneline -20 --not HEAD  # what's incoming
+   git rev-list --count HEAD..origin/<base>
+   git log origin/<base> --oneline -20 --not HEAD
    ```
+   The count says how far behind the branch is. The log lists the incoming commits.
 2. **Preview the conflict surface before merging.**
    ```
    git merge-tree --write-tree --name-only origin/<base> HEAD
@@ -37,9 +38,10 @@ Two more hard rules from recorded incidents. Never `git stash` on a tree other a
 6. **Push.** Plain `git push`. If husky hooks do not run headless, push with `env -u HUSKY git push` so they do. Never use `--no-verify` here. It skips the typecheck and the comment gate, and both exist to stop this push when it is wrong.
 7. **Verify green.**
    ```
-   gh pr checks <n> | awk -F'\t' '$2!="pass" && $2!="skipping" {print $1": "$2}'   # empty = green
+   gh pr checks <n> | awk -F'\t' '$2!="pass" && $2!="skipping" {print $1": "$2}'
    gh pr view <n> --json mergeStateStatus,mergeable
    ```
+   Empty output from the first command means green. Wait for CI as How to wait in `babysit-pr` says, once this wave's push is done. If the branch is behind its base again before you wait, go to step 8 first. A delegated lane does not watch. It reports the pending checks to the owning thread and stops.
 8. **Wave loop.** The base can move while you work. Re-check `git rev-list --count HEAD..origin/<base>`. If behind again, repeat from step 1. Exit when behind=0 AND mergeStateStatus is CLEAN, or BLOCKED only on reviews. Cap at about 5 waves. If the base keeps moving, report instead of looping forever.
 
 ## CI triage

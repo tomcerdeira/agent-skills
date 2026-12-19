@@ -15,25 +15,33 @@ Hard rules: never force-push. Never skip, disable, or delete a failing test or c
 2. The local checks the repo documents must pass first. Ready can start paid CI, so a known-red push wastes machine minutes.
 3. The branch must be up to date with its base. If it is behind with conflicts, run `pr-sync` first.
 4. Then `gh pr ready <n> -R <owner>/<repo>`.
-5. Prove the run started. Marking ready can race the CI trigger, and every job then skips. Within a few minutes `gh pr checks <n>` must list checks for the head SHA, and the review job must be running or done, not skipped. If the checks are missing or the review skipped, start them again with an empty commit or a rerun of the review workflow. Do this before the loop.
+5. Prove the run started. Marking ready can race the CI trigger, and every job then skips. `gh pr checks <n>` must list checks for the head SHA, and the review job must be queued, running or done, not skipped. A watcher never wakes for checks that never start, so check this before you watch. If the list is empty, do the other work first, such as handling comments and naming what is pending, then read it once more. One wait of up to a minute before the second read is fine. A loop is not. If the checks are still missing or the review skipped, start them again with an empty commit or a rerun of the review workflow. Do this before the loop.
+
+## How to wait
+
+This is the rule for every wait on CI or a review, here and in the skills that point to it.
+
+1. Finish the branch update and the push first. Decide how to wait once, after the last push. No wait starts on an empty check list, because no watch wakes for checks that never start. Prove the run started first, as step 5 of Before marking ready says, after every push.
+2. In T3 Code the watcher is `watch_pull_request`:
+   - Handle the checks and comments that already exist. Read a failed job's log with `ci_logs` before you fix anything.
+   - Name what is pending: which check, or which review. Then call `watch_pull_request` if the watch is not on yet, and end your turn. The watch stays on across wakes, so never call it again on a wake. T3 Code sends a message when a check fails, the required checks pass, someone comments or reviews, or the branch conflicts.
+   - A wake is news, not a verdict. Read the head SHA again with `gh pr view <n> -R <owner>/<repo> --json headRefOid`, since it may have moved. Then read the gates yourself on that SHA.
+   - It reports conflicts, not a branch that is only behind. Check behind-base yourself before you say merge-ready.
+   - Only the thread that owns the PR watches it. A delegated child never calls it. It reports the pending state to the owning thread and stops.
+   - Call `unwatch_pull_request` before you hand back, blocked or merge-ready, and before you ask the user a question. A watched thread shows as working and stays out of the user's inbox. A merge or a close ends the watch on its own.
+   - No sleep, no loop, no `gh pr checks --watch` and no timer for a PR wait. A watch and your own polling on the same PR also share one GitHub rate limit.
+3. On a host with no PR watcher, make one blocking call: `gh pr checks <n> -R <owner>/<repo> --watch` or `gh run watch <run-id> -R <owner>/<repo> --exit-status`. Run it in the background when CI outlasts the command timeout. Never a sleep loop.
+4. A wait for a deployment is a different wait. Keep it apart from the PR wait. Use what the skill that deploys already uses, as one wait on one condition, not a sleep loop.
 
 ## The loop
 
-Repeat until the exit condition holds. If the host has a PR watcher that wakes you on check and review events, use it instead of a timer. Otherwise check every 5 minutes with a background wait or a scheduled wakeup. Do not stop to ask the user between rounds.
-
-In T3 Code the watcher is `watch_pull_request`:
-
-- Handle the checks and comments that already exist, then call it and end your turn. T3 Code sends a message when a check fails, the required checks pass, someone comments or reviews, or the branch conflicts.
-- A wake is news, not a verdict. Read the gates yourself on the current head SHA each time.
-- It reports conflicts, not a branch that is only behind. Check behind-base yourself before you say merge-ready.
-- Only the thread that owns the PR watches it. A delegated child never calls it.
-- Call `unwatch_pull_request` before you hand back, blocked or merge-ready, and before you ask the user a question. A watched thread shows as working and stays out of the user's inbox. A merge or a close ends the watch on its own.
-- Never run a watch and your own polling loop on the same PR. They share one GitHub rate limit.
+Repeat until the exit condition holds. Wait between rounds as How to wait says. Do not stop to ask the user between rounds.
 
 Say what happens. Post one line at each state change: marked ready, CI started, a check went red and why, fix pushed with the new SHA, all green, review approved. The user should never need to ask "and?". Post nothing while the state is the same.
 
-1. **Read state.** Use the gate commands in `ship-pr` Phase 1: checks, review bot, unresolved threads. An empty check list is not green. Wait for checks to appear.
+1. **Read state.** Use the gate commands in `ship-pr` Phase 1: checks, review bot, unresolved threads. An empty check list is not green. Prove the checks started as step 5 of Before marking ready says, then wait as How to wait says.
 2. **Red check.** Read the failing log before changing anything.
+   - T3 Code: `ci_logs` with the check name.
    - GitHub Actions: `gh run view <run-id> --log-failed`.
    - Depot CI, when the repo has `.depot/workflows/`: `depot ci diagnose --run <run-id>`.
    - Retry once as a flake with no code change. If it fails the same way twice, it is real. Fix the cause.
