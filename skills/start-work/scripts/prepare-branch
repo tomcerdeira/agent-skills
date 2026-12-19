@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Plan and create the branch and linked worktree for start-work. Prints JSON.
+
+  prepare-branch plan <repo-path> <branch>
+  prepare-branch create <repo-path> <branch> <base-sha>
+
+plan runs `git fetch origin --prune` and changes nothing else. It prints the main
+checkout, default branch and sha, name collisions, worktree path and a verdict:
+ok, open-pr, branch-exists, path-exists or names-used. create plans again and adds
+the worktree only if the verdict is ok, the name is unchanged and origin/<base>
+still equals <base-sha>. It never commits, pushes or opens a PR.
+
+Exit codes: 0 ok, 1 refused by a check, 2 usage or environment error.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GH_PROMPT_DISABLED": "1"}
+ORIGIN = re.compile(r"^(?:https?://(?:[^@/]+@)?[^/]+/|ssh://[^/]+/|[^@/:]+@[^:/]+:)([^/]+/[^/]+?)(?:\.git)?/?$")
+
+
+def die(code, msg):
+    print(f"prepare-branch: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def run(args, check=True):
+    p = subprocess.run(args, capture_output=True, text=True, env=ENV)
+    if check and p.returncode:
+        detail = (p.stderr.strip() or p.stdout.strip() or "no output").splitlines()[-1]
+        die(2, f"{' '.join(args[:4])} failed: {detail}")
+    return p
+
+
+def git(repo, *args, check=True):
+    return run(["git", "-C", repo, *args], check)
+
+
+def gh(*args):
+    if not shutil.which("gh"):
+        return None, "gh not found"
+    p = run(["gh", *args], check=False)
+    first = (p.stderr.strip().splitlines() or ["no output"])[0]
+    return (None, f"gh failed: {first}") if p.returncode else (p.stdout, None)
+
+
+def main_checkout(path):
+    return os.path.dirname(git(path, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip())
+
+
+def default_branch(repo, owner_repo):
+    head = git(repo, "symbolic-ref", "--short", "refs/remotes/origin/HEAD", check=False).stdout.strip()
+    if head.startswith("origin/"):
+        return head[len("origin/"):]
+    if not owner_repo:
+        die(2, "origin/HEAD is not set and origin is not a GitHub-style URL")
+    out, err = gh("repo", "view", owner_repo, "--json", "defaultBranchRef")
+    if err:
+        die(2, f"origin/HEAD is not set and {err}")
+    return json.loads(out)["defaultBranchRef"]["name"]
+
+
+def name_facts(repo, owner_repo, branch):
+    local = git(repo, "show-ref", "--verify", "--quiet", f"refs/heads/{branch}", check=False).returncode == 0
+    ls = git(repo, "ls-remote", "origin", f"refs/heads/{branch}").stdout
+    remote = any(line.split("\t")[-1] == f"refs/heads/{branch}" for line in ls.splitlines())
+    prs, warning = None, "origin is not a GitHub-style URL, PRs not checked"
+    if owner_repo:
+        out, warning = gh("pr", "list", "-R", owner_repo, "--head", branch, "--state", "all", "--json", "state,url")
+        prs = [{"state": p["state"], "url": p["url"]} for p in json.loads(out)] if out else None
+    return {"branch": branch, "local_branch": local, "remote_branch": remote, "prs": prs}, warning
+
+
+def name_verdict(facts):
+    if any(p["state"] == "OPEN" for p in facts["prs"] or []):
+        return "open-pr"
+    if facts["local_branch"] or facts["remote_branch"]:
+        return "branch-exists"
+    return "used" if facts["prs"] else "free"
+
+
+def pick_name(repo, owner_repo, branch):
+    for name in (branch, f"{branch}-2", f"{branch}-3"):
+        facts, warning = name_facts(repo, owner_repo, name)
+        verdict = name_verdict(facts)
+        if verdict != "used":
+            return facts, verdict, warning
+    return facts, "names-used", warning
+
+
+def plan(path, branch):
+    if run(["git", "check-ref-format", "--branch", branch], check=False).returncode:
+        die(2, f"not a valid branch name: {branch}")
+    repo = main_checkout(path)
+    m = ORIGIN.match(git(repo, "remote", "get-url", "origin").stdout.strip())
+    owner_repo = m.group(1) if m else None
+    git(repo, "fetch", "origin", "--prune", "--quiet")
+    base = default_branch(repo, owner_repo)
+    base_sha = git(repo, "rev-parse", "--verify", f"refs/remotes/origin/{base}^{{commit}}").stdout.strip()
+    facts, verdict, warning = pick_name(repo, owner_repo, branch)
+    slug = facts["branch"].split("/", 1)[-1].replace("/", "-")
+    wt = os.path.join(os.path.dirname(repo), "worktrees", slug, os.path.basename(repo))
+    exists = os.path.lexists(wt)
+    if verdict == "free":
+        verdict = "path-exists" if exists else "ok"
+    out = {"repo": repo, "owner_repo": owner_repo, "base": base, "base_sha": base_sha, **facts,
+           "worktree": wt, "worktree_exists": exists, "verdict": verdict}
+    if facts["branch"] != branch:
+        out["renamed_from"] = branch
+    if warning:
+        out["warning"] = warning
+    return out
+
+
+def create(path, branch, base_sha):
+    p = plan(path, branch)
+    if p["verdict"] != "ok":
+        print(json.dumps(p, indent=2))
+        die(1, f"verdict is {p['verdict']}, not ok")
+    if p["branch"] != branch:
+        die(1, f"{branch} was used before, plan again and use {p['branch']}")
+    if p["base_sha"] != base_sha:
+        die(1, f"origin/{p['base']} moved to {p['base_sha']}, expected {base_sha}. Plan again.")
+    git(p["repo"], "worktree", "add", "-b", branch, "--", p["worktree"], base_sha)
+    git(p["worktree"], "branch", "--unset-upstream", check=False)
+    return {k: p[k] for k in ("worktree", "branch", "base", "base_sha")}
+
+
+def main():
+    cmd, args = sys.argv[1:2], sys.argv[2:]
+    if cmd == ["plan"] and len(args) == 2:
+        out = plan(*args)
+    elif cmd == ["create"] and len(args) == 3:
+        out = create(*args)
+    else:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    print(json.dumps(out, indent=2))
+    if cmd == ["plan"] and out["verdict"] != "ok":
+        die(1, f"verdict is {out['verdict']}, not ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
