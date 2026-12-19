@@ -64,7 +64,7 @@ When the user says a system is over-engineered, or asks why there are so many of
 - In a hotfix or an area with heavy recent churn, take the smallest diff that touches nothing else. Save the larger restructure for its own pass.
 - A temporary feature goes in its own folder with a short note of the glue lines to remove, so deleting it is one folder.
 - Tests in a refactor. Keep tests that guard a public boundary, a contract, a stored shape, security, money, data loss or a named past bug, one or two per behavior. Delete tests that check a constant, copy production logic, mock your own code or duplicate another case. When you move tests, change files and names only and never edit assertions in the same slice. If a suite passes in a blink, break the code once to prove it can fail.
-- Coverage is unresolved. The owner's kept rules file says 80 percent. The owner's 2026-10 and later practice deletes tests that pin implementation, and in 2026-09 the owner said to respect the coverage gate while pruning. No source says what the gate is now. Do not raise or lower the repo's configured gate. If pruning would drop below it, stop and report the numbers.
+- The owner sets no coverage target. Do not raise or lower the repo's configured gate. If pruning would drop below it, stop and report the numbers.
 
 ## Common failures (ranked)
 

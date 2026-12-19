@@ -65,7 +65,7 @@ Copy these unedited into every plan.
 
 - [ ] Build passes.
 - [ ] Lint and typecheck are clean.
-- [ ] All tests pass, including new tests for the changed behavior.
+- [ ] All existing tests pass. New tests only where a break costs money, security or data.
 - [ ] No regressions: each item under "Behaviors that must not change" is checked.
 - [ ] No business logic changed outside the scope.
 - [ ] No duplicate code: new code reuses existing pieces, and nothing this change made unused is left behind.

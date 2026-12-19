@@ -48,7 +48,7 @@ Every worker brief, subagent prompt or Codex prompt, uses this grammar. It is wh
 
 1. Review the full diff yourself. Run typecheck plus the package's acceptance commands. Compare failures against the known baseline. Only merge-package-introduced failures block.
 2. Fix trivial residue directly. Send anything larger back with a sharper brief.
-3. Commit per accepted package: conventional commits, `feat:` / `fix:` / `refactor:`, no attribution lines, push to the working branch only.
+3. Commit per accepted package: conventional commits, `feat:` / `fix:` / `refactor:`, no attribution lines, push to the working branch only. Commit and push only on a PR branch this work owns. Otherwise leave the tree uncommitted.
 4. Update the tracking or execution-log markdown, if the round has one, with a dated entry.
 
 ## Status checkpoints. Every 30 minutes

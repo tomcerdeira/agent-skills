@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-19
+
+- `core`: the `--no-verify` rule names its one exception, the empty first push in `start-work`. Owner's decision after a prompt audit.
+- `preview`: a missing value is fetched by CLI or MCP first. The agent never asks for a secret. Owner's decision.
+- `cleanup-pass`, `orchestrate`: commit and push only on a PR branch the work owns. Owner's decision.
+- `AGENTS.md`: the name rule covers the owner's companies, customers and people. Vendor tool names are fine. Owner's decision.
+- Test policy applied where older text still ordered tests: `root-cause-debugging` step 10 and its done list, the plan template in `explore-report`, the `investigate-fix-ship` workflow, the README, and the coverage line in `behavior-preserving-refactor`.
+- Removed lines that describe an older rule from `core`, `root-cause-debugging`, `ui-build-rules`, `llm-change-eval` and `safe-data-change`. `skill-maintenance` step 8 now records what a rule replaced in `docs/principles-evidence.md`.
+- `browser-verify`: the rule about the logged-in profile names the profile.
+
 ## 2026-12-15
 
 - New skill `catch-up`: reopens an old thread, checks live state, then drops the work or brings it up to date with `pr-sync`. Written fresh from an MIT-licensed public skill of the same name. Force-push and comments on a teammate's PR still need the owner's go.
