@@ -119,7 +119,7 @@ Never use `_CAP`. The suffix table comes from one source, so treat it as a defau
 When every new item must follow a rule to work (register a route, register a job, use the status constants), do not rely on a doc.
 
 - Derive it from structure, for example one registry file that the app reads.
-- Or add a test or check that fails when the rule is broken.
+- Or add a check that fails when the rule is broken and needs no test file, such as a type, a lint rule or a startup assertion. Use a committed test only where a break costs money, security or data, or when asked.
 
 ## Before you report
 

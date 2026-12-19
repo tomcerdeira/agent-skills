@@ -47,7 +47,7 @@ If the repository or team has its own schema, migration or API runbook or skill,
 ### API rules
 
 - Validate at the boundary with a strict schema. Reject unknown request fields with a 400. Never loosen a schema to silence a validation error; fix the caller.
-- When client code forwards free text (a message, title or note) into a field with a length limit, read the schema's limit and clip on the client without splitting a surrogate pair. Add a test with input longer than the limit.
+- When client code forwards free text (a message, title or note) into a field with a length limit, read the schema's limit and clip on the client without splitting a surrogate pair. Run the clip once on input longer than the limit. A throwaway test is enough. Commit one only where a break costs money, security or data, or when asked.
 - Filter, then sort, then paginate, all in the query. Search, filters, facets and exports cover every row, not the loaded page. Intersect id sets from several filters. Do not concatenate them.
 - Paginate by default and make full fetches opt-in. Never slice or stop paging without telling the user.
 - A partial update sets only the fields the caller sent, with dotted paths for nested objects. "Replace" overwrites; "update" merges.
@@ -81,7 +81,7 @@ The report shows:
 - For a schema: the filled proposal table with a "needed by" entry on every row, and the answers to the open questions you could not settle.
 - For a migration: the up and down (or "runner is forward-only") run against a real database, with output, and the trigger and constraint check for each touched table.
 - For a query change: the index check, the old and new timing, and proof the results match on real data.
-- For an API change: the validation test with an unknown field and an over-limit text, and a filtered request on page 2 that still obeys the filter.
+- For an API change: the request and response with an unknown field and with an over-limit text, and a filtered request on page 2 that still obeys the filter.
 - The existing-records note from step 8.
 
 ## Exceptions and limits

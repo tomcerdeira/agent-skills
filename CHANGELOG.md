@@ -9,6 +9,10 @@
 - Test policy applied where older text still ordered tests: `root-cause-debugging` step 10 and its done list, the plan template in `explore-report`, the `investigate-fix-ship` workflow, the README, and the coverage line in `behavior-preserving-refactor`.
 - Removed lines that describe an older rule from `core`, `root-cause-debugging`, `ui-build-rules`, `llm-change-eval` and `safe-data-change`. `skill-maintenance` step 8 now records what a rule replaced in `docs/principles-evidence.md`.
 - `browser-verify`: the rule about the logged-in profile names the profile.
+- `read-ticket`: Astra at medium effort stays the preferred reader, and the session takes its id from the models the host lists. When no Astra route can read the ticket, the parent reads it with its own Linear tools and says so in the first TL;DR. It reports a blocker only when no model in the session can reach Linear. From a prompt audit.
+- `orchestrate`: in T3 Code the orchestrator follows each task's `next` and never polls a child. The 10-minute `git status` check covers only native background subagents and the Codex CLI. Ten minutes with no tree change means read the worker's output first. A kill needs a real stall sign, and the tree's state is noted before it. A retry brief lists the leftover changes, and preflight accepts only those. From a prompt audit.
+- Test policy applied to more lines that ordered a test: `schema-and-query-review` (the clip rule, the API proof in its done list, the query equivalence step), `house-code-style` section 7, and `behavior-preserving-refactor` step 3, where characterization tests are now throwaway.
+- `scripts/validate` skips the `.git` file of a linked worktree. It holds an absolute path, so validate failed there.
 
 ## 2026-12-15
 
