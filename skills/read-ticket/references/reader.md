@@ -6,7 +6,7 @@ Use this route when native delegation cannot run Astra with Linear access. It re
 
 Check access from the host that will launch the reader. Codex desktop's `codex_apps/linear` connector and a standalone `linear` MCP server have separate authentication. A successful CLI read launched inside Codex desktop does not prove that a CLI launched by Claude has Linear access.
 
-Use `codex mcp list` to identify the configured Linear server and its authentication status. If it needs login, use `codex mcp login <server-name>` with the actual configured name. Start the login when permitted and let the user complete browser authorization. Do not install a Linear CLI just to work around an unsigned-in MCP server.
+Use `codex mcp list` to identify the configured Linear server and its authentication status. If it needs login and the parent can read Linear with its own tools, skip the login and let the parent read the ticket. Otherwise use `codex mcp login <server-name>` with the actual configured name. Start the login when permitted and let the user complete browser authorization. Do not install a Linear CLI just to work around an unsigned-in MCP server.
 
 After login, have Astra perform a bounded read through that specific connection. Verify which connector handled the read; success through the desktop connector does not validate the standalone server. Report only the host and connection actually tested.
 
