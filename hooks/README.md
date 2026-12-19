@@ -22,7 +22,7 @@ Pre-action (`agent_guard.py pre`, event `PreToolUse` on shell commands). A match
 
 The four rules that are off block routine work in many repos (solo repos push to `main`; close-out deletes merged branches; repo sync resets). Turn them on per machine or per project with `AGENT_GUARD_ENABLE="push-default-branch,hard-reset"`.
 
-Post-action (`agent_guard.py post`, event `PostToolUse` on file edits). The edit has already happened. Exit code 2 sends the message to the agent so it fixes or reports the problem.
+Post-action (`agent_guard.py post`, event `PostToolUse` on file edits). The edit has already happened. Exit code 2 sends the message to the agent so it fixes or reports the problem. `code-comment` is the exception. On its own it adds a note and does not block.
 
 | Rule | Fires when the edit | Why |
 |---|---|---|
@@ -30,12 +30,13 @@ Post-action (`agent_guard.py post`, event `PostToolUse` on file edits). The edit
 | `test-skip` | adds `.skip`, `.only`, `xit`, `@pytest.mark.skip` and similar to a test file | A skipped test is a silent way to make a red suite green |
 | `new-dependency` | adds or changes a dependency line in a package manifest | New dependencies need a reason |
 | `prose-dash` | puts an em dash or en dash in a `.md`, `.mdx` or `.txt` file | House writing style |
-| `code-comment` (off by default) | adds a comment line to a code file. Lines with `ponytail:`, lint or type directives, and shebangs pass. A `Write` of a whole file counts every comment in it | Comments that restate code rot. Turn on with `AGENT_GUARD_ENABLE="code-comment"` |
+| `code-comment` (off by default, advisory) | adds a comment line to a code file. Lines with `ponytail:`, lint or type directives, and shebangs pass. A `Write` of a whole file counts every comment in it | Comments that restate code rot. Alone, it exits 0 and gives the agent a note with the path and the number of comment lines, no excerpt. Turn on with `AGENT_GUARD_ENABLE="code-comment"` |
 
 ## Override and configuration
 
 - One call, after the user approves it in the conversation: prefix the command with `ALLOW_<RULE>=1` as an env assignment in front of the command (the same text elsewhere in the line does not count), for example `ALLOW_PROD_DEPLOY=1 vercel --prod`. `FORCE_PUSH=1` and `FORCE_PROD=1` also work, so an older guard that uses those names can run beside this one.
 - Turn a rule off: `AGENT_GUARD_DISABLE="new-dependency,test-skip"` in the environment the harness runs in.
+- The `start-work` skill's empty first push is the one standing use of an override: `ALLOW_NO_VERIFY=1 git -C "$wt" push --no-verify -u origin <branch>`, only when a hook blocks that push.
 - There is no config file. Environment variables are the whole configuration.
 
 ## Install
@@ -56,7 +57,7 @@ Remove: delete the two entries you pasted. Nothing else was installed.
 
 - Events: `PreToolUse` with matcher `Bash|exec_command`; `PostToolUse` with matcher `Write|Edit|MultiEdit|apply_patch`.
 - Input: stdin JSON with `tool_name` and `tool_input`. Pre reads `tool_input.command` or `tool_input.cmd` (string or argv list). Post reads `tool_input.file_path` or `path`, and the new text from `content`, `new_string`, `edits[].new_string`, or a patch in `input` or `patch` (only added lines of a patch count).
-- Output: exit 0 and silence when nothing matches. Exit 2 with one line per rule on stderr when something matches.
+- Output: exit 0 and silence when nothing matches. Exit 2 with one line per rule on stderr when something matches. When `code-comment` is the only match, exit 0 and print one JSON object on stdout: `{"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "..."}}`. Claude Code and Codex both add `additionalContext` to the model's context without an error. When `code-comment` matches beside another rule, it is one more stderr line in the exit 2 output.
 - Failure handling: invalid JSON, missing fields, an unknown mode, or any internal error exits 0. The guard fails open. A broken guard must not stop work.
 - Runtime: about 20 ms per call, measured on one laptop (Python start). Commands are scanned up to 8,000 characters and edits up to 400,000. Set the hook timeout to 10 seconds.
 - It does not call a model. Every check is a regular expression.
@@ -72,7 +73,7 @@ Remove: delete the two entries you pasted. Nothing else was installed.
 ## What was tested
 
 - `python3 hooks/tests/test_agent_guard.py`: triggers, non-triggers, overrides, opt-in rules, invalid input, a Codex-style argv command, a Codex-style patch, and a time limit on a 220 KB command.
-- Live in Claude Code (2026-11-27), on an earlier version of the script: `PostToolUse` on `Write` showed the `test-skip` message to the agent, and `PreToolUse` let a command through with the legacy flag while an older guard was also installed. The override matching and four rules changed after that run and have unit tests only.
+- Live in Claude Code (2026-11-27), on an earlier version of the script: `PostToolUse` on `Write` showed the `test-skip` message to the agent, and `PreToolUse` let a command through with the legacy flag while an older guard was also installed. The override matching and four rules changed after that run and have unit tests only. So does the advisory `code-comment` note.
 - Codex: the event names, config shape and stdin fields come from the Codex hooks documentation. The hook has not been run inside Codex. The `apply_patch` field names are the least certain part. Treat Codex support as untested until you run it once.
 
 ## Checks that were considered and left out

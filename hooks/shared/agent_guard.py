@@ -3,6 +3,7 @@
 
   agent_guard.py pre    PreToolUse on shell commands. Exit 2 blocks the call.
   agent_guard.py post   PostToolUse on file edits. Exit 2 tells the agent what to fix.
+                        A code-comment finding alone is a note: JSON additionalContext on stdout, exit 0.
 
 Input is the hook JSON on stdin (Claude Code and Codex use the same field names).
 Any parse error exits 0: the guard fails open and never stops normal work.
@@ -171,8 +172,8 @@ def check_post(payload):
         olds = [ti] + [e for e in ti.get("edits") or [] if isinstance(e, dict)]
         added = new_comments(path, text, "\n".join(str(e.get("old_string", "")) for e in olds))
         if added:
-            hits.append(("code-comment", f"{path}: the edit added {len(added)} comment line(s), first: {added[0][:80]!r}. "
-                         "Delete comments that restate the code. Keep only a constraint the code cannot show."))
+            hits.append(("code-comment", f"{path}: the edit added {len(added)} comment line(s). "
+                         "Keep a comment only for a constraint the code cannot show."))
     return hits
 
 
@@ -184,6 +185,10 @@ def main(argv):
             return 0
         hits = check_pre(payload) if mode == "pre" else check_post(payload) if mode == "post" else []
     except Exception:  # fail open: a broken guard must not block work
+        return 0
+    if [name for name, _ in hits] == ["code-comment"]:  # style note, not an error: Claude Code and Codex read this shape
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse",
+                                                 "additionalContext": f"agent-guard [code-comment]: {hits[0][1]}"}}))
         return 0
     for name, why in hits:
         if mode == "pre":
