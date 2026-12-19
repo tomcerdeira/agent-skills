@@ -30,7 +30,7 @@ Then drive it with your environment's browser tooling, agent-browser CLI against
 - On a page backed by live data, never click by text. A text match once hit a settings chip and sent a real write. Take `snapshot -i` and click a ref you checked.
 - In T3 Code, the `preview_*` tools open a tab the user can watch. Use them when the user asked for a browser check and no CDP Chrome is up. The tab renders about one frame a second between tool calls, so it cannot prove an animation. Check the wiring there and ask the user to watch the motion in a real browser.
 - If no logged-in browser can be reached, say so in the report and name the flow the user must drive. Do not report the change as verified.
- That profile carries real sessions. Never log out, change credentials, or perform destructive account actions through it.
+The user's logged-in Chrome profile carries real sessions. Never log out, change credentials, or perform destructive account actions through it.
 
 If auth is needed on a throwaway identity instead: create a disposable user with a team-domain email, authenticate via the auth provider's magic-code flow, and delete the user afterward. Never exercise flows that trigger side effects, webhooks or emails, on real non-team accounts.
 

@@ -49,7 +49,7 @@ If the repository or team has its own UI guide, design system rules or skill for
 6. When the direction itself is disputed, explore on a separate branch and close it without merging once a direction is picked.
 7. Only when the user invites an expert pass ("do a pass as a UI/UX expert", "be bold") make opinionated structural changes yourself. List each one in the report.
 
-This replaced rounds of small tweaks described in chat. From 2026-10 on, the owner picks from concrete options.
+The owner picks from concrete options, not from tweaks described in chat.
 
 ## Decision rules and tradeoffs
 
@@ -71,7 +71,7 @@ Behavior rules:
 - Hide sections with zero data. Hide a metric whose data is missing instead of showing zero.
 - Confirm destructive actions in one dialog that lists every side effect. Never open a modal on top of a modal. Fire sends and other outward actions only on an explicit click for that exact item, never from an effect, a navigation or an animation state.
 - Server or client rendering (React and Next.js app-router style projects only): fetch on the server and keep client components as small leaves inside server ones, never the reverse. Do not fetch, redirect or reset state in `useEffect`. Do it on the server, in middleware, in the event handler or during render. Wrap async parts in Suspense instead of awaiting the whole page. Use the framework link and image components. If server rendering blocks interaction, as on admin tables or tab switches that reload everything, move that page to client fetching with a query cache, and make the smallest change that does it. Until 2025-10 the owner wanted server rendering everywhere. The rule softened when the work moved to interactive admin and chat apps, so part of the change may be project type, not taste.
-- Optimistic updates (step 10) replaced an older rule of flipping a control only after the server confirmed. Keep confirm-first only where the user must see the server result before going on.
+- Optimistic updates (step 10) are the default. Keep confirm-first only where the user must see the server result before going on.
 - When the owner is present, iterate on the local dev server and commit and push only when told.
 
 ## Common failures (ranked)

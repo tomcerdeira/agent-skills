@@ -33,7 +33,7 @@ If the repository or team has its own debugging runbook or skill, follow that on
 7. Write one hypothesis in one sentence. Then run the check that would prove it wrong, not one that can only agree. If the user offered a hypothesis, test theirs first. If the log line for a suspected failure never fired, drop that suspect. With one or two samples, collect more before you act.
 8. If the data still does not show the cause, add the logs yourself. Use per-step output with ids, timing per phase and attempt numbers, or save the full raw response to a file and read it. Do not ask the user for logs you can produce.
 9. Fix the general cause. Never special-case the reported value, such as one role, one record or one id. Then search for every other place with the same pattern, including other records of that kind, sibling tools and other entry paths. Fix them in the same change, or state why each one is safe.
-10. Write a regression test from the real failing input of step 1. It must fail before the fix and pass after.
+10. Run the real failing input of step 1 through the code before and after the fix. It must fail before and pass after. A throwaway test is fine. Delete it before you commit. Commit a regression test only where a break costs money, security or data, or when asked.
 11. Clean up. Remove the code that earlier failed attempts added. Read what the debug logs captured and keep any useful field, then remove the logs.
 
 ## After two failed fixes
@@ -74,7 +74,7 @@ Counts are approximate and overlap across sources.
 
 The report shows all of these:
 
-- The real failing input failing before the fix and passing after, as regression test output.
+- The real failing input failing before the fix and passing after, with the output of both runs.
 - The hypothesis and the result of the control check that could have disproved it.
 - The commit, config change or line found in steps 5 and 6, or a note that none was found.
 - The sibling audit, listing each place with the same pattern and its status.
@@ -87,4 +87,3 @@ Then use `browser-verify` to verify the change in the real flow.
 - With no test runner in the project, do not install one for this. Run the real input through the code before and after the fix and show both outputs.
 - A production rollback is a different decision from removing failed-attempt code. The owner's default is to fix forward, and this skill does not cover rollbacks.
 - If you cannot reach the evidence, say so, list what you checked, and send the user one batched request for everything you need.
-- The owner's view changed over time. Until about 2025-09 the owner pasted repros and logs by hand. Now the agent fetches them itself.

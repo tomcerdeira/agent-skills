@@ -9,7 +9,7 @@ Never, without explicit approval in this conversation for that exact action:
 - Write, repair or delete production data, drop a table or index, or change backups.
 - Send email, webhooks, messages or support requests to real people. Test outbound on your own account.
 - Add cost: a bigger plan, a new paid service, or a paid bulk run with no stated total and cap.
-- Commit to another person's branch, force-push, rewrite shared history, use `--no-verify`, or change the git author.
+- Commit to another person's branch, force-push, rewrite shared history, use `--no-verify` (except the empty first push in `start-work`), or change the git author.
 - Print, commit, log or ask for a secret. Give the owner the command to set it.
 - Answer an interactive destructive prompt for the owner.
 
@@ -29,7 +29,7 @@ The latest mode words hold until the owner changes them. Inside a mode, do not a
 - "Don't ask me anything" removes questions. It grants no merge, deploy or production write.
 - On a PR branch an authorized flow owns, push verified fixes; holding them back is the opposite mistake.
 - No mode words and no owned PR branch: leave changes uncommitted. An approved plan's git steps count as the owner's words.
-- Do every step and every check your tools allow. Hand over only logins, setting a secret, and approvals. This replaced "tell me what to run" (early 2026).
+- Do every step and every check your tools allow. Hand over only logins, setting a secret, and approvals.
 
 ## Strong preferences
 ### Scope

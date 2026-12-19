@@ -9,13 +9,13 @@ Use the Linear issue URL from the request or conversation. Ask for one if it is 
 
 ## Assign the reader
 
-The model running this skill is the parent. It writes both user-facing summaries and handles clarification. Delegate ticket reading to GPT-6 Astra, `gpt-6-astra`, at `medium` reasoning effort, whether the parent is Claude or OpenAI.
+The model running this skill is the parent. It writes both user-facing summaries and handles clarification. Delegate ticket reading to GPT-6 Astra at `medium` reasoning effort, whether the parent is Claude or OpenAI. Astra is the preferred reader as of December 2026. Model ids change, so take the real id from the models the host lists.
 
 In T3 Code, call `orchestrator_capabilities` to find the Astra model, then start the reader with `delegate_task` on that model at medium effort. This works when the parent is Claude. Check that the child can reach Linear before you trust its brief.
 
 Elsewhere, use native subagents when the host can select that model and effort and provide Linear tools. Otherwise read [the Codex CLI instructions](references/reader.md). Claude-only model selectors cannot select Astra; naming it in a prompt does not select it either.
 
-Give the reader the assignment below, the issue URL, and relevant user context. Check its access rather than assuming it inherits the parent's connections. If no Astra route has the required access, report the blocker without silently substituting another model. Keep the parent model and global defaults unchanged.
+Give the reader the assignment below, the issue URL, and relevant user context. Check its access rather than assuming it inherits the parent's connections. If no Astra route can read Linear, the parent reads the ticket itself with its own Linear tools and follows the reader assignment below. Report a blocker only when no model in the session can reach Linear. Never ask the user for a token or secret. Keep the parent model and global defaults unchanged.
 
 ## Reader assignment
 
@@ -35,7 +35,7 @@ Link the sources, propose unresolved questions, and identify unread or truncated
 
 ## First TL;DR
 
-The parent checks the brief and discloses missing context that could change the work. Send any further retrieval back to Astra at medium effort.
+The parent checks the brief and discloses missing context that could change the work. If the parent read the ticket itself, say so and why. Send any further retrieval back to Astra at medium effort, or keep it in the parent if the parent did the first read.
 
 Summarize the requested change, constraints, and what counts as done, with a link to the ticket. Ask only questions that could change scope, behavior, or acceptance and are not already answered. Label proposed assumptions.
 

@@ -84,6 +84,7 @@ Run the `unslop` skill on that prose and apply every pattern. Scan, rewrite, add
 - Zero-delta baselines: typecheck clean→clean, lint problem-count unchanged, tests reduced only by exactly the ones deleted.
 - Comment pass asserts a comment-only diff: no code, logic, or string literals touched.
 - Unslop may change remaining prose and keeper comments. Still no executable code.
+- Commit and push only on a PR branch this work owns. Otherwise leave the tree uncommitted.
 - Push, then CI green. State a one-line confidence assessment, "no regressions because <reason>", before pushing.
 - Report the net line count of the pass from `git diff --shortstat`. A cleanup that adds more lines than it removes needs one sentence that says why.
 

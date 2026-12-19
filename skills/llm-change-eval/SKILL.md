@@ -40,7 +40,7 @@ If the repository or team has its own eval harness, runbook or skill for this jo
 
 ## Decision rules and tradeoffs
 
-- Judgment goes to the model and its prompt. Invariants and deterministic transforms go to code. This replaced an earlier "prompt first, few guardrails" stance. The early stance already allowed a guard after an observed failure, and the later rules apply exactly that.
+- Judgment goes to the model and its prompt. Invariants and deterministic transforms go to code.
 - Never grade a judge against a stored verdict from an earlier model. That measures agreement, not correctness. Grade against the raw source record or human labels.
 - Tune a judge with concrete cases where it was wrong, then rerun exactly those cases. Look at errors in both directions: good items it dropped and bad items it passed.
 - Evaluate a new model, judge or reranker offline on a labeled set before you wire it into previews or production.

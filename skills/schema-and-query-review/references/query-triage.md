@@ -25,7 +25,7 @@ Open this at step 6, for a slow query, a slow page, a database alert after a dep
 |---|---|---|---|---|
 | Add index on `(a, b)` | low | high: additive, built concurrently | | plan uses it |
 
-7. Before each change, run the old and new query on real or production-shaped data and compare the results. Add an equivalence test when the rewrite is not trivial.
+7. Before each change, run the old and new query on real or production-shaped data and compare the results. Commit that comparison as a test only where a wrong result costs money, security or data, or when asked.
 8. Measure before and after with the same input and report both numbers.
 9. After the fix, list what else could still be done, ranked from real query stats.
 
