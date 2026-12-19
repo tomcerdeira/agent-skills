@@ -75,7 +75,7 @@ Remove: delete the two entries you pasted. Nothing else was installed.
 - `python3 hooks/tests/test_agent_guard.py`: triggers, non-triggers, overrides, opt-in rules, invalid input, a Codex-style argv command, a Codex-style patch, and a time limit on a 220 KB command.
 - Live in Claude Code (2026-11-27), on an earlier version of the script: `PostToolUse` on `Write` showed the `test-skip` message to the agent, and `PreToolUse` let a command through with the legacy flag while an older guard was also installed. The override matching and four rules changed after that run and have unit tests only. So does the advisory `code-comment` note.
 - Live in Claude Code 2.1.346 (2026-12-19): a `Write` that added one comment line gave the agent the `code-comment` note through `additionalContext`, with no error.
-- Live in Codex CLI 0.179.0 (2026-12-19): `apply_patch` sends the patch text in `tool_input.command`, and the shell tool is named `Bash`. A patch with an em dash in a `.md` file exited 2 and the agent quoted the `prose-dash` message. The `code-comment` note ran and exited 0, but the agent did not repeat it in that run, so treat the note as unproven in Codex.
+- Live in Codex CLI 0.179.0 (2026-12-19): `apply_patch` sends the patch text in `tool_input.command`, and the shell tool is named `Bash`. A patch with an em dash in a `.md` file exited 2 and the agent quoted the `prose-dash` message. With the hook installed in `~/.codex/hooks.json` and trusted, the agent quoted the `code-comment` note with no block, and a force push was blocked before it ran. Codex runs a new hook only after you trust it in `/hooks`.
 
 ## Checks that were considered and left out
 
