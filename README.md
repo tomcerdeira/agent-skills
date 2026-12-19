@@ -223,7 +223,7 @@ The owner writes "it worked before, fix it" and gives the failing URL or record.
 
 1. `root-cause-debugging` pulls the real failing input, proves which commit the environment runs, and tests one hypothesis with a check that could prove it wrong.
 2. If the owner only asked "why is this failing", the agent stops here with the cause and the evidence.
-3. The same skill fixes the whole class of bug and adds a regression test built from the real input. After two failed fixes it removes them and gets new evidence.
+3. The same skill fixes the whole class of bug and shows the real input failing before and passing after. After two failed fixes it removes them and gets new evidence.
 4. `browser-verify` drives the owner's failing case locally, or on the preview once the owner has said "push".
 5. The changes stay uncommitted until the owner says "push" or "open a PR".
 6. "Ship" lets `ship-pr` run its gates, show the merge risk report, merge, and confirm production serves the merge commit.

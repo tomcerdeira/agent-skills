@@ -51,7 +51,7 @@ Before you use any existing backend alias, check its age: `vercel inspect "<alia
 - Prefer a remote build: `vercel deploy` from the repo root with the project selected by `VERCEL_PROJECT_ID` and `VERCEL_ORG_ID`. A local prebuilt upload can pack binaries for the wrong platform.
 - A CLI deploy does not get branch-scoped variables. `vercel env add ... --git-branch` only reaches deployments that GitHub triggers. Pass what the deployment needs with `--env` for runtime values and `--build-env` for build-time values.
 - A file from `vercel env pull --environment=preview` is not what a deployment gets. It merges every branch's values. Find the keys that exist only as branch rows with `vercel env ls preview` and pass those.
-- When a value exists nowhere you can read and only the user has it, ask for it through the host's secret prompt, `request_secret` in T3 Code. Never ask for it in chat.
+- When a value is missing, get it yourself first. Try every CLI and MCP that can read it. Only when none can, give the user the command to set it. Never ask for the value.
 - Read values with `grep '^NAME=' "<file>" | cut -d= -f2-`. Never `source` an env file. A URL with `&` in it breaks the assignment and the variable ends up empty.
 - Wait for `READY`. Record the immutable URL, the deployment id, and the commit from `vercel inspect "<deployment url>"`. A CLI deploy creates no GitHub deployment, so `preview-check` keeps saying `no-preview` for it. `vercel inspect` is the check here.
 - If the user wants a stable name, set it yourself: `vercel alias set "<deployment url>" "<alias>"`. Aliases do not move on their own for CLI deploys.

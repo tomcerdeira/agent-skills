@@ -2,6 +2,18 @@
 
 ## 2026-12-19
 
+- `core`: the `--no-verify` rule names its one exception, the empty first push in `start-work`. Owner's decision after a prompt audit.
+- `preview`: a missing value is fetched by CLI or MCP first. The agent never asks for a secret. Owner's decision.
+- `cleanup-pass`, `orchestrate`: commit and push only on a PR branch the work owns. Owner's decision.
+- `AGENTS.md`: the name rule covers the owner's companies, customers and people. Vendor tool names are fine. Owner's decision.
+- Test policy applied where older text still ordered tests: `root-cause-debugging` step 10 and its done list, the plan template in `explore-report`, the `investigate-fix-ship` workflow, the README, and the coverage line in `behavior-preserving-refactor`.
+- Removed lines that describe an older rule from `core`, `root-cause-debugging`, `ui-build-rules`, `llm-change-eval` and `safe-data-change`. `skill-maintenance` step 8 now records what a rule replaced in `docs/principles-evidence.md`.
+- `browser-verify`: the rule about the logged-in profile names the profile.
+- `read-ticket`: Astra at medium effort stays the preferred reader, and the session takes its id from the models the host lists. When no Astra route can read the ticket, the parent reads it with its own Linear tools and says so in the first TL;DR. It reports a blocker only when no model in the session can reach Linear. From a prompt audit.
+- `orchestrate`: in T3 Code the orchestrator follows each task's `next` and never polls a child. The 10-minute `git status` check covers only native background subagents and the Codex CLI. Ten minutes with no tree change means read the worker's output first. A kill needs a real stall sign, and the tree's state is noted before it. A retry brief lists the leftover changes, and preflight accepts only those. From a prompt audit.
+- Test policy applied to more lines that ordered a test: `schema-and-query-review` (the clip rule, the API proof in its done list, the query equivalence step), `house-code-style` section 7, and `behavior-preserving-refactor` step 3, where characterization tests are now throwaway.
+- `scripts/validate` skips the `.git` file of a linked worktree. It holds an absolute path, so validate failed there.
+
 From a review of one month of real sessions. Owner's decision to build all six.
 
 - `start-work`: new `scripts/prepare-branch` with `plan` and `create`. It replaces the retyped default-branch, collision and worktree recipes, prints JSON with a verdict, renames to `-2` or `-3` after old PRs, and refuses to create if the base moved. Step 4 gives the `ALLOW_NO_VERIFY=1` form for the empty first push.
@@ -11,7 +23,6 @@ From a review of one month of real sessions. Owner's decision to build all six.
 - Shell examples in `start-work`, `preview`, `ship-pr` and `pr-sync` quote their arguments and carry no trailing comments.
 - Hooks: the post-edit rules now fire in Codex. Codex sends the `apply_patch` text in `tool_input.command`, which the guard did not read. Each file of a patch is checked under its own path.
 - Hooks: `code-comment` is advisory. Alone, it exits 0 and sends a note through `additionalContext`. Stronger rules still exit 2.
-- `scripts/validate` skips the `.git` file of a linked worktree.
 
 ## 2026-12-15
 

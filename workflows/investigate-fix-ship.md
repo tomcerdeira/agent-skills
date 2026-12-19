@@ -7,7 +7,7 @@ For a bug or regression. Skip it for a typo or a one-line fix with an obvious ca
 | Stage | Skill | Output handed on | Owner decides |
 |---|---|---|---|
 | 1. Diagnose | `root-cause-debugging`, steps up to the tested hypothesis | Cause, evidence, proposed fix, other places with the same pattern | Go to fix, unless the request already said "fix" |
-| 2. Fix | `root-cause-debugging`, remaining steps | A change that fixes the class of bug, with a regression test from the real input | |
+| 2. Fix | `root-cause-debugging`, remaining steps | A change that fixes the class of bug, shown on the real input before and after | |
 | 3. Prove | `browser-verify` | The real flow driven on a preview or locally, with the user's failing case passing | |
 | 4. Report risk | `ship-pr` | Confidence, what could regress, what was not tested, rollback | Go to merge |
 | 5. Merge and deploy | `ship-pr` | Merged PR, deploy that contains the change | |

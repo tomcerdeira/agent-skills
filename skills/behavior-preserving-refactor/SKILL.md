@@ -28,7 +28,7 @@ If the repository or team has its own refactor or cleanup skill or runbook, foll
 
 1. Write the goal in one line and the hard rule under it: no behavior change. Then freeze the contract. List what callers can observe: routes, response shapes, status codes, error text, field names and casing (keep snake_case wire fields), exported names, CLI flags, stored formats, events, and every UI control and mode. This list is the checklist for step 9.
 2. List opportunities read-only before you edit anything. Group them from easy and zero-risk to large, and give each one its risk and how you will prove it safe. Show the list and wait for a pick if a person is reachable. Unattended, do only the zero-risk group and report the rest.
-3. Pin current behavior for every item that is not trivially safe. Write characterization tests at the public boundary, or record outputs of the old code on a fixed set of real inputs. For a service other services call, save responses to the same requests so you can diff them later.
+3. Pin current behavior for every item that is not trivially safe. Record outputs of the old code on a fixed set of real inputs. For a service other services call, save responses to the same requests so you can diff them later. Characterization tests you write for this refactor are throwaway. Keep them across slices and delete them when the refactor ends, unless a break there costs money, security or data, or the owner asks to keep them.
 4. Run `git log -n 20 --format='%h %ad %s' --date=short -- <paths>` on the code you will move. Note what the recent commits added, and confirm each of those behaviors after the move.
 5. Do one slice. Moving code and changing logic are separate slices: move first with zero behavior change, change logic later. For a new pattern across many modules, convert one feature as a proof of concept and get the shape approved before the rollout. Temporary duplication between slices is fine if you name the slice that removes it.
 6. Gate the slice. Run tests, lint, typecheck and build for every touched package. Diff recorded outputs or responses against the new code. Fix lint warnings in the area, including old ones, or say plainly that you left them.
@@ -63,8 +63,8 @@ When the user says a system is over-engineered, or asks why there are so many of
 - Before you remove an odd patch, guard or workaround, find why it exists with `git log -S '<text>'` and the PR that added it.
 - In a hotfix or an area with heavy recent churn, take the smallest diff that touches nothing else. Save the larger restructure for its own pass.
 - A temporary feature goes in its own folder with a short note of the glue lines to remove, so deleting it is one folder.
-- Tests in a refactor. Keep tests that guard a public boundary, a contract, a stored shape, security, money, data loss or a named past bug, one or two per behavior. Delete tests that check a constant, copy production logic, mock your own code or duplicate another case. When you move tests, change files and names only and never edit assertions in the same slice. If a suite passes in a blink, break the code once to prove it can fail.
-- Coverage is unresolved. The owner's kept rules file says 80 percent. The owner's 2026-10 and later practice deletes tests that pin implementation, and in 2026-09 the owner said to respect the coverage gate while pruning. No source says what the gate is now. Do not raise or lower the repo's configured gate. If pruning would drop below it, stop and report the numbers.
+- Tests in a refactor. Keep existing tests that guard a public boundary, a contract, a stored shape, security, money, data loss or a named past bug, one or two per behavior. Delete tests that check a constant, copy production logic, mock your own code or duplicate another case. When you move tests, change files and names only and never edit assertions in the same slice. If a suite passes in a blink, break the code once to prove it can fail.
+- The owner sets no coverage target. Do not raise or lower the repo's configured gate. If pruning would drop below it, stop and report the numbers.
 
 ## Common failures (ranked)
 
@@ -87,7 +87,7 @@ The report shows:
 
 - The contract list from step 1 with each item marked confirmed and how.
 - Gate output for each slice: tests, lint, typecheck, build.
-- Before and after output or response diffs for every risky item, or characterization test runs.
+- Before and after output or response diffs for every risky item, or characterization test runs with those throwaway tests deleted.
 - For each deletion, the filled evidence row from the prove-unused checklist.
 - Added and removed line counts, and the reason for any growth.
 - Deferred items, proposals for new behavior, and bugs found, each listed apart from the done work.
