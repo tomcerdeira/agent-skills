@@ -3,6 +3,7 @@
 
   agent_guard.py pre    PreToolUse on shell commands. Exit 2 blocks the call.
   agent_guard.py post   PostToolUse on file edits. Exit 2 tells the agent what to fix.
+                        A code-comment finding alone is a note: JSON additionalContext on stdout, exit 0.
 
 Input is the hook JSON on stdin (Claude Code and Codex use the same field names).
 Any parse error exits 0: the guard fails open and never stops normal work.
@@ -128,26 +129,36 @@ def check_pre(payload):
     return hits
 
 
-def edited_text(payload):
+def edited_files(payload):
     ti = payload.get("tool_input") or {}
     path = ti.get("file_path") or ti.get("path") or ""
     parts = [ti[k] for k in ("content", "new_string", "patch", "input") if isinstance(ti.get(k), str)]
+    command = ti.get("command")  # Codex sends the apply_patch text here
+    if isinstance(command, str) and "*** Begin Patch" in command:
+        parts.append(command)
     for e in ti.get("edits") or []:
         if isinstance(e, dict) and isinstance(e.get("new_string"), str):
             parts.append(e["new_string"])
     text = "\n".join(parts)[:400_000]
-    if not path:
-        m = re.search(r"^\*\*\* (?:Add|Update) File: (.+)$", text, re.M)
-        path = m.group(1).strip() if m else ""
-    if "*** Begin Patch" in text:  # judge only the added lines of a patch
-        text = "\n".join(l[1:] for l in text.splitlines() if l.startswith("+") and not l.startswith("+++"))
-    return path, text
+    if "*** Begin Patch" not in text:
+        return [(path, text)] if text else []
+    files = [[path, []]]  # judge only the added lines of a patch, per file
+    for line in text.splitlines():
+        m = re.match(r"\*\*\* (?:Add|Update) File: (.+)$", line)
+        if m:
+            files.append([m.group(1).strip(), []])
+        elif line.startswith("*** Delete File:"):
+            files.append(["", []])
+        elif line.startswith("+") and not line.startswith("+++"):
+            files[-1][1].append(line[1:])
+    return [(p or path, "\n".join(added)) for p, added in files if added]
 
 
 def check_post(payload):
-    path, text = edited_text(payload)
-    if not text:
-        return []
+    return [hit for path, text in edited_files(payload) for hit in check_file(payload, path, text)]
+
+
+def check_file(payload, path, text):
     off, hits = disabled(), []
     if "secrets" not in off and not re.search(r"\.env\.(example|sample|template)$", path):
         for label, pattern in SECRET_RULES:
@@ -171,8 +182,8 @@ def check_post(payload):
         olds = [ti] + [e for e in ti.get("edits") or [] if isinstance(e, dict)]
         added = new_comments(path, text, "\n".join(str(e.get("old_string", "")) for e in olds))
         if added:
-            hits.append(("code-comment", f"{path}: the edit added {len(added)} comment line(s), first: {added[0][:80]!r}. "
-                         "Delete comments that restate the code. Keep only a constraint the code cannot show."))
+            hits.append(("code-comment", f"{path}: the edit added {len(added)} comment line(s). "
+                         "Keep a comment only for a constraint the code cannot show."))
     return hits
 
 
@@ -184,6 +195,10 @@ def main(argv):
             return 0
         hits = check_pre(payload) if mode == "pre" else check_post(payload) if mode == "post" else []
     except Exception:  # fail open: a broken guard must not block work
+        return 0
+    if hits and all(name == "code-comment" for name, _ in hits):  # style note: both harnesses read this shape
+        note = " ".join(f"agent-guard [code-comment]: {why}" for _, why in hits)
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": note}}))
         return 0
     for name, why in hits:
         if mode == "pre":

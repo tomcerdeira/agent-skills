@@ -12,11 +12,11 @@ FAKE_KEY = "AKIA" + "ABCDEFGHIJKLMNOP"  # built at runtime so no scanner flags t
 FAKE_URL = "postgres://app:" + "s3cretpassw0rd" + "@db.internal:5432/app"
 
 
-def run(mode, payload, env=None, raw=None):
+def run(mode, payload, env=None, raw=None, stdout=False):
     data = raw if raw is not None else json.dumps(payload)
     p = subprocess.run([sys.executable, GUARD, mode], input=data, capture_output=True, text=True,
                        env={**os.environ, **(env or {})}, timeout=10)
-    return p.returncode, p.stderr
+    return (p.returncode, p.stderr, p.stdout) if stdout else (p.returncode, p.stderr)
 
 
 def bash(command):
@@ -183,6 +183,17 @@ class Post(unittest.TestCase):
         removed = f"*** Begin Patch\n*** Update File: src/db.py\n-URL = '{FAKE_URL}'\n+URL = os.environ['URL']\n*** End Patch"
         self.assertEqual(run("post", {"tool_name": "apply_patch", "tool_input": {"input": removed}})[0], 0)
 
+    def test_codex_patch_in_command(self):
+        def patch(body):
+            return {"tool_name": "apply_patch", "tool_input": {"command": f"*** Begin Patch\n{body}\n*** End Patch"}}
+        two = f"*** Add File: notes.md\n+plain text\n*** Update File: src/db.py\n-old\n+URL = '{FAKE_URL}'"
+        code, err = run("post", patch(two))
+        self.assertEqual(code, 2)
+        self.assertIn("secrets", err)
+        self.assertIn("src/db.py", err)
+        self.assertEqual(run("post", patch("*** Add File: src/a.py\n+x = 1")), (0, ""))
+        self.assertEqual(run("post", {"tool_name": "Bash", "tool_input": {"command": f"echo '{FAKE_URL}'"}}), (0, ""))
+
     def test_prose_dash(self):
         code, err = run("post", edit("docs/plan.md", "fast \u2014 and safe"))
         self.assertEqual(code, 2)
@@ -193,18 +204,26 @@ class Post(unittest.TestCase):
 
     def test_code_comment(self):
         on = {"AGENT_GUARD_ENABLE": "code-comment"}
-        self.assertEqual(run("post", edit("src/a.ts", "// adds one\nx += 1"))[0], 0)  # off by default
-        code, err = run("post", edit("src/a.ts", "// adds one\nx += 1"), env=on)
-        self.assertEqual(code, 2)
+        self.assertEqual(run("post", edit("src/a.ts", "// adds one\nx += 1"), stdout=True), (0, "", ""))  # off by default
+        code, err, out = run("post", edit("src/a.ts", "// adds one\n// and two\nx += 1"), env=on, stdout=True)
+        self.assertEqual((code, err), (0, ""))
+        note = json.loads(out)["hookSpecificOutput"]
+        self.assertEqual(note["hookEventName"], "PostToolUse")
+        self.assertIn("[code-comment]: src/a.ts: the edit added 2 comment line(s)", note["additionalContext"])
+        self.assertNotIn("adds one", note["additionalContext"])
+        self.assertEqual(run("post", edit("src/a.ts", "x += 1"), env=on, stdout=True), (0, "", ""))
+        self.assertIn("[code-comment]", run("post", edit("a.py", "x = 1\n    # set x"), env=on, stdout=True)[2])
+        code, err, out = run("post", edit("src/user.test.ts", "// focus\nit.only('x')"), env=on, stdout=True)
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("[test-skip]", err)
         self.assertIn("[code-comment]", err)
-        self.assertEqual(run("post", edit("a.py", "x = 1\n    # set x"), env=on)[0], 2)
         for path, text in (("src/a.ts", "// ponytail: global lock\nx()"), ("src/a.ts", "// eslint-disable-next-line\nx()"),
                            ("a.py", "#!/usr/bin/env python3\nx = 1  # noqa"), ("a.py", "url = 'http://x/#top'"),
                            ("README.md", "# Title"), ("src/a.ts", "const u = 'https://x.y'")):
-            self.assertEqual(run("post", edit(path, text), env=on)[0], 0, text)
+            self.assertEqual(run("post", edit(path, text), env=on, stdout=True), (0, "", ""), text)
         kept = {"tool_name": "Edit", "tool_input": {"file_path": "a.ts", "old_string": "// keep\nx()",
                                                     "new_string": "// keep\ny()"}}
-        self.assertEqual(run("post", kept, env=on)[0], 0)
+        self.assertEqual(run("post", kept, env=on, stdout=True), (0, "", ""))
 
     def test_disable(self):
         self.assertEqual(run("post", edit("a.test.ts", "it.only('x')"), env={"AGENT_GUARD_DISABLE": "test-skip"})[0], 0)

@@ -14,6 +14,16 @@
 - Test policy applied to more lines that ordered a test: `schema-and-query-review` (the clip rule, the API proof in its done list, the query equivalence step), `house-code-style` section 7, and `behavior-preserving-refactor` step 3, where characterization tests are now throwaway.
 - `scripts/validate` skips the `.git` file of a linked worktree. It holds an absolute path, so validate failed there.
 
+From a review of one month of real sessions. Owner's decision to build all six.
+
+- `start-work`: new `scripts/prepare-branch` with `plan` and `create`. It replaces the retyped default-branch, collision and worktree recipes, prints JSON with a verdict, renames to `-2` or `-3` after old PRs, and refuses to create if the base moved. Step 4 gives the `ALLOW_NO_VERIFY=1` form for the empty first push.
+- `preview`: new `scripts/preview-check <owner/repo> <pr> [<url>]`. It is read-only, prints a verdict for the PR head's deployments, and says whether a given link runs the head commit.
+- PR waits follow one rule in `babysit-pr`: push first, then one `watch_pull_request` in T3 Code or one blocking `gh pr checks --watch` elsewhere, never a sleep loop. `ship-pr` and `pr-sync` point to it. A deploy wait is a separate single wait.
+- `soak-check`, `preview`: a log call that the retention limit rejects is not repeated.
+- Shell examples in `start-work`, `preview`, `ship-pr` and `pr-sync` quote their arguments and carry no trailing comments.
+- Hooks: the post-edit rules now fire in Codex. Codex sends the `apply_patch` text in `tool_input.command`, which the guard did not read. Each file of a patch is checked under its own path.
+- Hooks: `code-comment` is advisory. Alone, it exits 0 and sends a note through `additionalContext`. Stronger rules still exit 2.
+
 ## 2026-12-15
 
 - New skill `catch-up`: reopens an old thread, checks live state, then drops the work or brings it up to date with `pr-sync`. Written fresh from an MIT-licensed public skill of the same name. Force-push and comments on a teammate's PR still need the owner's go.

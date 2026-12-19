@@ -16,6 +16,8 @@ The full ritual: gates, merge, cleanup, deploy-verify, handback. Once the user s
 
 Repos may have no branch protection. `gh pr merge` can succeed with red checks, so nothing below is optional.
 
+Every wait below on CI or the review bot follows How to wait in `babysit-pr`: push first, then one watch, never a sleep loop.
+
 1. **Sync check.** The branch should be up to date with its base. `git rev-list --count HEAD..origin/<base>` = 0. If behind with conflicts, run the pr-sync skill first.
 2. **Cleanup gate.** Run the `cleanup-pass` skill in its default diff-scoped mode: comments, DRY, dead code, over-engineering, unslop, zero behavior change. Commit any cleanup as its own commit. If the PR has no UI change, push and wait for CI to re-run. If it has one, do not push yet. The design gate adds its commit, and the two share one push.
 3. **Design gate, for UI changes only.** Run `gh pr diff <n> --name-only`, then read the diff of each `.ts` file for class strings. A variants or spacing constant in a `.ts` file is a UI change too. If no `.tsx` file, `.css` file or Tailwind class string changed, skip this gate and write "no UI change" in the confidence statement.
@@ -48,15 +50,16 @@ Repos may have no branch protection. `gh pr merge` can succeed with red checks, 
 
 ```
 gh pr merge <n> --squash --delete-branch
-gh pr view <n> --json state,mergedAt      # confirm MERGED
+gh pr view <n> --json state,mergedAt
 ```
+The second command must show `MERGED`.
 **Always pass `-R <owner>/<repo>` explicitly** in multi-repo ships. Shell cwd drifts between commands, and merge or deploy commands aimed at the wrong repo are the costliest mistake class on record. A wrong-directory retry once replaced a production deployment. Same rule for every `vercel` command in Phase 4: verify project and scope flags rather than relying on cwd. Custom squash subject only if the auto title is misleading.
 
 ## Phase 3. Cleanup
 
 1. Local checkout: `git checkout <base> && git pull --ff-only`. If leftover folders from remote deletes remain, run the `local-repo-parity` skill.
 2. Delete the local branch: `git branch -D <branch>`. Squash-merged branches won't respond to `-d`.
-3. Worktrees: `git worktree list`, then `git worktree remove --force <path>` for the PR's worktree.
+3. Worktrees: `git worktree list`, then `git worktree remove --force "<path>"` for the PR's worktree.
 4. Tear down branch-scoped temporary infra: preview env vars `vercel env rm <VAR> preview <branch> --yes`, temporary aliases, anything the PR's development created.
 
 ## Phase 4. Verify the deploy actually shipped
@@ -65,9 +68,10 @@ Merging is not shipping. Confirm the production build of the merge commit.
 
 - **Is there a production deploy at all?** If the PR's base is not the repo's default branch, the merge went into a parent branch and nothing ships to production. Say that, skip the rest of this phase, and skip the soak check.
 - **Find how this repo deploys.** Read the repo's `AGENTS.md` and its deploy workflow before you run anything. Do not start a manual production deploy unless those instructions say this project deploys by hand.
-- **Git-triggered Vercel projects.** Find the production deployment whose commit is the merge SHA, with `vercel ls <project> --scope <team>` and `vercel inspect <url>`, or with the Vercel MCP if the host has it. Check the branch too. Projects also build other branches. Wait until it is `READY`.
+- **Git-triggered Vercel projects.** Find the production deployment whose commit is the merge SHA, with `vercel ls <project> --scope <team>` and `vercel inspect "<url>"`, or with the Vercel MCP if the host has it. Check the branch too. Projects also build other branches. Wait until it is `READY`.
 - **Workflow-deployed repos**, with a deploy workflow file. Find the run for the merge SHA with `gh run list -R <owner>/<repo> --workflow <file> --branch <base>` and wait for it. If a run was cancelled, rerun only the newest run on the base branch. A rerun of an older run rolls production back to old code.
-- **Aliases.** For a project that deploys by CLI, the stable alias does not move on its own. Confirm it points at the new deployment with `vercel inspect <alias>`.
+- **How to wait for the deploy.** This is not a PR wait, and the merge ends any PR watch. Use one command that blocks until the deploy finishes: `vercel inspect "<url>" --wait --timeout 30m` or `gh run watch <run-id> -R <owner>/<repo> --exit-status`. In T3 Code, run it in the background and wait with `t3_background_wait`. Never a sleep loop.
+- **Aliases.** For a project that deploys by CLI, the stable alias does not move on its own. Confirm it points at the new deployment with `vercel inspect "<alias>"`.
 - Check the live URL with a real request for the changed route. `/health` alone proves little.
 
 ## Phase 5. Handback

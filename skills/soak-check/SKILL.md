@@ -19,6 +19,7 @@ Resolve each before querying. Never guess an id.
 
 - **After:** deploy ready time until now.
 - **Baseline:** the same length of time just before the deploy. If that is under 2 hours, also compare with the same hours one day earlier. Busy and quiet hours differ, so a raw count with no baseline is not a finding.
+- **Retention.** Resolve every window to exact UTC times once, before the first query. If a baseline window starts before the oldest time the log provider keeps, use the oldest window it allows and say in the report that the baseline is shorter.
 
 ## Checks
 
@@ -26,6 +27,8 @@ Resolve each before querying. Never guess an id.
 2. **Watch list.** Search logs for each watch-list string, both windows. Use the log and metric store the repo's `AGENTS.md` or the user's instructions name. Never print its token. Prefer span or metric counts over log-line counts. Vercel keeps at most 256 log lines per request, so busy requests undercount.
 3. **Proof of traffic.** Show that the changed code ran after the deploy: requests on the changed route, or runs of the changed job. No traffic means the change is unproven. Say so. Do not report All clear.
 4. **Freshness.** Confirm the live alias still points at this deployment or a newer one. A rollback or a newer deploy changes what the numbers mean.
+
+When the log provider rejects a window as outside the plan's retention, do not send that call again. Note the rejected window. If the window the error offers still covers the event, use it. Otherwise query the team's log or metrics store. If no source has the data, say in the report that the logs for that window are gone, and give the verdict from what remains.
 
 When a result is saved to a file because it is large, grep it. Do not read it whole.
 
