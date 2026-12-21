@@ -49,6 +49,7 @@ Some workflow skills assume pull requests, CI and preview deploys.
 | `house-code-style` | Layout, naming and errors for new projects, services and features |
 | `skill-maintenance` | Updating this repo from new evidence |
 | `catch-up` | Reopen an old thread: drop the work or bring it up to date |
+| `remote-verify` | `browser-verify` on the owner's own Linux machine over SSH |
 
 ### Workflow skills from the team catalog
 
@@ -130,6 +131,7 @@ flowchart TD
   preview --> browser_verify
   local_repo_parity --> pr_sync
   catch_up["catch-up"] -->|"on continue"| pr_sync
+  remote_verify["remote-verify"] -->|"proof rules"| browser_verify
 ```
 
 The next diagram shows which skills run `cleanup-pass`.

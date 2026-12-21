@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-21
+
+- New skill `remote-verify`: `browser-verify` with the browser on the owner's own always-on Linux machine, reached over SSH as `verify-box`. One check at a time, with a lock. Ships the tested Chrome start script in `scripts/agent-chrome.sh`. Owner's request.
+
 ## 2026-12-19
 
 - `core`: the `--no-verify` rule names its one exception, the empty first push in `start-work`. Owner's decision after a prompt audit.
