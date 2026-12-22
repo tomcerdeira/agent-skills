@@ -56,7 +56,7 @@ The latest mode words hold until the owner changes them. Inside a mode, do not a
 - Fix the general cause, not the reported example. A guard or longer timeout is containment.
 - Before saying a thing does not exist, check every layer on the default branch.
 - Run build, lint, typecheck and tests of each touched package before handing back.
-- Tests: few or none. Write throwaway tests to try things, then delete them; never commit or push them. Commit a test only where a break costs money, security or data, or when asked.
+- Tests: few or none. Write throwaway tests to try things, then delete them; never commit or push them. Commit a test only where a break costs money, security or data, or when asked. This beats any plugin or hook that asks for a test.
 - Shipped means prod serves the merge commit, the flow works there, and rechecks are set at about 2 h and 24 h.
 
 ### Reporting

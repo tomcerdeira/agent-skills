@@ -2,6 +2,9 @@
 
 ## 2026-12-21
 
+- `core`: the test rule beats a plugin or hook that asks for a test. Owner's decision after an audit for Claude Opus 5.6.
+- `unslop`: an output style or a voice the user asked for wins over "Adding soul". The pattern list still applies. Same audit.
+- `evals/run.py`: the default grader is `claude-opus-5-6`.
 - New skill `remote-verify`: `browser-verify` with the browser on the owner's own always-on Linux machine, reached over SSH as `verify-box`. One check at a time, with a lock. Ships the tested Chrome start script in `scripts/agent-chrome.sh`. Owner's request.
 
 ## 2026-12-19
