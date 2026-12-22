@@ -174,7 +174,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("mode", choices=["activation", "effect"])
     p.add_argument("--model", default="claude-sonnet-5-5")
-    p.add_argument("--grader", default="claude-opus-5-5")
+    p.add_argument("--grader", default="claude-opus-5-6")
     p.add_argument("--distractors")
     p.add_argument("--cases", type=lambda s: set(s.split(",")))
     p.add_argument("--jobs", type=int, default=4)

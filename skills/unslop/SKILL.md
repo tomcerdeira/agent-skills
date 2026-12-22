@@ -16,6 +16,8 @@ Edit text to remove AI patterns and add human voice.
 
 ## Adding soul
 
+If the user set an output style or asked for a voice, that wins. Skip this section where the two conflict, and still apply the patterns below.
+
 Removing patterns is half the job. Sterile, voiceless writing is just as obvious.
 
 - **Have opinions.** React to facts instead of neutrally listing pros and cons.

@@ -100,7 +100,7 @@ How to read a line:
 - Evidence gates, cheap deterministic methods first: GS P20 (5 mixed-class units, 2026-08 to 2026-11, so a default only), DA P25 (5 units), LL P12.
 
 ## Open questions
-- Tests: settled by the owner on 2026-11-27: few tests or none, temporary tests to try things are not committed or pushed. Before that the evidence conflicted (VD section 4 table, 2025-02 to 2026-11): an older third-party rule file said tests first and 80% coverage, while guidance from 2026-10 and a large test pruning in 2026-11 said test boundaries only.
+- Tests: settled by the owner on 2026-11-27: few tests or none, temporary tests to try things are not committed or pushed. Before that the evidence conflicted (VD section 4 table, 2025-02 to 2026-11): an older third-party rule file said tests first and 80% coverage, while guidance from 2026-10 and a large test pruning in 2026-11 said test boundaries only. On 2026-12-21 the owner approved that the rule beats plugins, because an installed plugin asked for one check file per change.
 - Scripts on production targets: DA section 4. The owner ran migrations and scripts by hand 2025-12 to 2026-07; from 2026-09 the agent runs them on isolated branches or after a go. One superseding unit sits outside the data cluster and was not checked.
 - Review gates: LL section 4 (2026-10, 2026-11, 2026-11). The owner pushed against too many pending items, too few notes and too few flags. Only the method is stable.
 
