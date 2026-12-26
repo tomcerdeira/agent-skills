@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Read every production request log of a Vercel project in a time window. Read-only.
+
+usage: vercel-logs <project> <since> <until> [more `vercel logs` options, such as --scope <team> --status-code 5xx]
+
+<since> and <until> are ISO times with a zone, such as 2026-01-31T10:00:00Z.
+`vercel logs` returned 50 rows per call when this was written, whatever --limit says. This reads one page, sees how
+dense the window is, and reads the rest in parallel slices. Prints one JSON object per request, oldest first.
+Exit 0 when complete, 1 when any slice failed (a short result never looks complete), 2 for a usage error.
+"""
+import json
+import math
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+
+WORKERS = 8
+PAGES_PER_SLICE = 2
+MAX_SLICES = 48
+MAX_PAGES = 200
+
+
+def die(msg):
+    print(f"vercel-logs: {msg}", file=sys.stderr)
+    sys.exit(2)
+
+
+def iso(ms):
+    return datetime.fromtimestamp(ms / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.") + f"{ms % 1000:03d}Z"
+
+
+def to_ms(text):
+    try:
+        t = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        die(f"not an ISO time: {text}")
+    if t.tzinfo is None:
+        die(f"{text} has no time zone. Add Z for UTC.")
+    return round(t.timestamp() * 1000)
+
+
+def page(project, start, end, extra):
+    p = subprocess.run(
+        ["vercel", "logs", "--project", project, "--environment", "production", "--json", "--limit", "1000",
+         "--since", iso(start), "--until", iso(end), *extra],
+        capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
+    if p.returncode != 0:
+        raise RuntimeError((p.stderr.strip().splitlines() or [f"exit {p.returncode}"])[-1])
+    return [json.loads(line) for line in p.stdout.splitlines() if line.startswith("{")]
+
+
+def read(project, start, end, extra):
+    """Pages come newest first. The next page ends at the oldest row of this one."""
+    rows, until = {}, end
+    for _ in range(MAX_PAGES):
+        got = page(project, start, until, extra)
+        if all(r["id"] in rows for r in got):
+            return rows
+        rows = {**rows, **{r["id"]: r for r in got}}
+        until = min(r["timestamp"] for r in got)
+    raise RuntimeError(f"more than {MAX_PAGES} pages, use a shorter window")
+
+
+def main():
+    if len(sys.argv) < 4:
+        die(__doc__)
+    project, start, end, extra = sys.argv[1], to_ms(sys.argv[2]), to_ms(sys.argv[3]), sys.argv[4:]
+    if start >= end:
+        die("<since> must be before <until>")
+    try:
+        first = page(project, start, end, extra)
+    except (RuntimeError, OSError, subprocess.TimeoutExpired) as e:
+        print(f"vercel-logs: {e}", file=sys.stderr)
+        sys.exit(1)
+    rows = {r["id"]: r for r in first}
+    oldest = min((r["timestamp"] for r in first), default=start)
+    pages_left = (oldest - start) / max(1, end - oldest)
+    slices = min(MAX_SLICES, max(1, math.ceil(pages_left / PAGES_PER_SLICE))) if first else 0
+    edges = [start + (oldest - start) * i // slices for i in range(slices + 1)] if slices else []
+    failed = 0
+    with ThreadPoolExecutor(WORKERS) as pool:
+        jobs = [(a, b, pool.submit(read, project, a, b, extra)) for a, b in zip(edges, edges[1:])]
+        for a, b, job in jobs:
+            try:
+                rows = {**rows, **job.result()}
+            except Exception as e:
+                failed += 1
+                print(f"vercel-logs: {iso(a)} to {iso(b)} failed: {e}", file=sys.stderr)
+    for r in sorted(rows.values(), key=lambda r: (r["timestamp"], r["id"])):
+        print(json.dumps(r))
+    print(f"vercel-logs: {len(rows)} requests, {failed} of {slices} slices failed", file=sys.stderr)
+    sys.exit(1 if failed else 0)
+
+
+main()

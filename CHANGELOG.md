@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-26
+
+- `soak-check`: new `scripts/vercel-logs`, a read-only reader for all request logs in a window. `vercel logs` returns 50 rows per call, so agents wrote their own slow pagers again and again. From an audit of tool call times.
+
 ## 2026-12-21
 
 - `core`: the test rule beats a plugin or hook that asks for a test. Owner's decision after an audit for Claude Opus 5.6.

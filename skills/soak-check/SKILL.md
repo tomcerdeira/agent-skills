@@ -24,7 +24,7 @@ Resolve each before querying. Never guess an id.
 ## Checks
 
 1. **Runtime errors.** Vercel `get_runtime_errors` for each project, both windows. Group by message. For each group give the count before, the count after, and first-seen. A group with zero before and any after is new.
-2. **Watch list.** Search logs for each watch-list string, both windows. Use the log and metric store the repo's `AGENTS.md` or the user's instructions name. Never print its token. Prefer span or metric counts over log-line counts. Vercel keeps at most 256 log lines per request, so busy requests undercount.
+2. **Watch list.** Search logs for each watch-list string, both windows. Use the log and metric store the repo's `AGENTS.md` or the user's instructions name. Never print its token. Prefer span or metric counts over log-line counts. Vercel keeps at most 256 log lines per request, so busy requests undercount. To read every Vercel request log of a window, run this skill's `scripts/vercel-logs <project> <since> <until> --scope <team> > logs.jsonl`. It is read-only and reads busy windows in parallel. Do not write your own pager. Exit 1 means the result is not complete.
 3. **Proof of traffic.** Show that the changed code ran after the deploy: requests on the changed route, or runs of the changed job. No traffic means the change is unproven. Say so. Do not report All clear.
 4. **Freshness.** Confirm the live alias still points at this deployment or a newer one. A rollback or a newer deploy changes what the numbers mean.
 
