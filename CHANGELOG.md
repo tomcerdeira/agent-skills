@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+- `soak-check`: new `scripts/vercel-logs`, a read-only reader for all request logs in a window. `vercel logs` returns 50 rows per call, so agents wrote their own slow pagers again and again. From an audit of tool call times.
+
 From an audit of 90 days of sessions for compute use.
 
 - `orchestrate`: a cap for the whole machine on local headless browsers, and a load check before heavy work. Limits per worker had multiplied by the number of workers. The cap of 4 is an estimate.
