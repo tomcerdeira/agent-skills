@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-26
+
+From an audit of 90 days of sessions for compute use.
+
+- `orchestrate`: a cap for the whole machine on local headless browsers, and a load check before heavy work. Limits per worker had multiplied by the number of workers. The cap of 4 is an estimate.
+- `browser-verify`: close each browser and dev server you started. Orphans were found running.
+- `start-work`, `pr-sync`: do not run a check by hand when the pre-push hook runs the same check.
+
 ## 2026-12-21
 
 - `core`: the test rule beats a plugin or hook that asks for a test. Owner's decision after an audit for Claude Opus 5.6.

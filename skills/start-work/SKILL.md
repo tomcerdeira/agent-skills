@@ -95,7 +95,7 @@ One line per repo: `<repo>  <PR url>  <worktree path>`. Add the setup result whe
 The default. Skip it only in setup-only mode.
 
 1. Build in the worktrees from step 3. Follow each repo's AGENTS.md. Commit in focused commits on the lane's branch. If the work needs a repo that has no lane, open one with the per-repo sequence. Never open a second PR in a repo.
-2. Before each push, run the repo's typecheck, lint, and the tests near the change. If the worktree setup command disables git hooks, push in a way that lets the pre-push hooks run.
+2. Before each push, run the repo's typecheck, lint, and the tests near the change. If a pre-push hook runs the full checks, run only the tests near the change and let the hook run the rest once. If the worktree setup command disables git hooks, push in a way that lets the pre-push hooks run.
 3. Keep every PR a draft. Rewrite its body: what changed, how it was checked, what is left.
 4. For a user-visible change, run `browser-verify` against the preview before you call it done. If the change needs a backend preview too, the `preview` skill wires the frontend preview to it. Then put before and after pictures in the PR description, or a recording for a changed flow (use a `pr-visuals` skill if one is installed). Do it again after each later push that changes a screen.
 5. When the work comes from pasted page feedback and it asks to move, rename, or restyle something, check who last set it: `git log "origin/<base>" -S'<the class or string>' -- "<file>"`. If a PR from the last few days set it, tell the user who and when, and ask before you reverse it.
